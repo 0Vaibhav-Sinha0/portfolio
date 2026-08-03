@@ -1,0 +1,112 @@
+'use client';
+
+import React from 'react';
+import { Section } from '@/components/common/Section';
+import { Heading } from '@/components/common/Heading';
+import { Text } from '@/components/common/Text';
+import { Button } from '@/components/common/Button';
+import { Card } from '@/components/common/Card';
+import { SITE_CONFIG } from '@/lib/constants';
+import { Mail, Github, Code } from 'lucide-react';
+
+export default function ContactPage() {
+  return (
+    <Section title="Let's Connect" centered>
+      <div className="max-w-2xl mx-auto space-y-3xl">
+        <div>
+          <Text variant="secondary" size="lg">
+            Interested in AI engineering opportunities? Have a question about
+            production ML systems? Want to discuss infrastructure or MLOps?
+            Let&apos;s talk.
+          </Text>
+        </div>
+
+        {/* Contact Methods */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-lg">
+          {/* Email */}
+          <Card className="p-lg hover:shadow-lg flex flex-col">
+            <Mail size={32} className="text-accent mb-md" />
+            <Heading level={3} className="mb-md">
+              Email
+            </Heading>
+            <Text variant="secondary" className="mb-lg flex-grow">
+              For general inquiries and opportunities
+            </Text>
+            <a
+              href={`mailto:${SITE_CONFIG.email}`}
+              className="inline-block px-lg py-md bg-accent text-bg-primary rounded-md font-medium hover:bg-accent-light transition-colors"
+            >
+              Send Email
+            </a>
+          </Card>
+
+          {/* GitHub */}
+          <Card className="p-lg hover:shadow-lg flex flex-col">
+            <Github size={32} className="text-accent mb-md" />
+            <Heading level={3} className="mb-md">
+              GitHub
+            </Heading>
+            <Text variant="secondary" className="mb-lg flex-grow">
+              Check out my projects and contributions
+            </Text>
+            <a
+              href={SITE_CONFIG.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block px-lg py-md bg-accent text-bg-primary rounded-md font-medium hover:bg-accent-light transition-colors"
+            >
+              Visit Profile
+            </a>
+          </Card>
+        </div>
+
+        {/* About Quick Contact */}
+        <Card className="p-lg bg-bg-secondary border-accent/30">
+          <Heading level={3} className="mb-md">
+            What I&apos;m Looking For
+          </Heading>
+          <ul className="space-y-sm text-text-secondary mb-lg">
+            <li>• <strong>Internships:</strong> AI Engineer, ML Engineer, MLOps roles</li>
+            <li>• <strong>Full-time:</strong> Production AI and infrastructure positions</li>
+            <li>• <strong>Companies:</strong> Startups and tech companies building real AI products</li>
+            <li>• <strong>Focus areas:</strong> Production systems, deployment, infrastructure</li>
+          </ul>
+          <Text variant="secondary" size="sm">
+            I&apos;m interested in roles where engineering quality, system design, and
+            production readiness are valued over flashy demos.
+          </Text>
+        </Card>
+
+        {/* Quick Links */}
+        <div className="space-y-md">
+          <Text variant="secondary" className="text-center">
+            Or directly reach out on any of these:
+          </Text>
+          <div className="flex flex-wrap justify-center gap-md">
+            <a
+              href={`mailto:${SITE_CONFIG.email}`}
+              className="px-lg py-md border border-border-default rounded-md font-medium hover:bg-bg-secondary transition-colors"
+            >
+              Email
+            </a>
+            <a
+              href={SITE_CONFIG.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-lg py-md border border-border-default rounded-md font-medium hover:bg-bg-secondary transition-colors"
+            >
+              GitHub
+            </a>
+            <a
+              href="/resume.pdf"
+              download
+              className="px-lg py-md border border-border-default rounded-md font-medium hover:bg-bg-secondary transition-colors"
+            >
+              Resume
+            </a>
+          </div>
+        </div>
+      </div>
+    </Section>
+  );
+}

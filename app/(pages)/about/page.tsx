@@ -1,0 +1,61 @@
+'use client';
+
+import React from 'react';
+import { Section } from '@/components/common/Section';
+import { Heading } from '@/components/common/Heading';
+import { Text } from '@/components/common/Text';
+import { Card } from '@/components/common/Card';
+
+export default function AboutPage() {
+  return (
+    <>
+      <Section title="About" centered>
+        <div className="max-w-2xl mx-auto space-y-lg">
+          <Card className="p-lg">
+            <Heading level={2} className="mb-lg">
+              Who I am
+            </Heading>
+            <div className="space-y-md text-text-secondary">
+              <Text>
+                I&apos;m a first-year B.Tech student in Computer Science (Data Science
+                specialization) at Guru Gobind Singh Educational Society. While still
+                in college, I&apos;m building production-grade AI systems and contributing
+                to the open-source ML community.
+              </Text>
+              <Text>
+                My focus is on <strong>engineering</strong> rather than research. I
+                believe in shipping real systems that work at scale, with proper
+                infrastructure, monitoring, and deployment pipelines.
+              </Text>
+            </div>
+          </Card>
+
+          <Card className="p-lg">
+            <Heading level={2} className="mb-lg">
+              What I Build
+            </Heading>
+            <ul className="space-y-md text-text-secondary list-disc list-inside">
+              <li>Production RAG systems with agentic retrieval</li>
+              <li>Multi-agent AI workflows using LangGraph</li>
+              <li>MLOps pipelines with proper experiment tracking</li>
+              <li>Cloud infrastructure with Terraform</li>
+              <li>Fast APIs and backend services at scale</li>
+            </ul>
+          </Card>
+
+          <Card className="p-lg">
+            <Heading level={2} className="mb-lg">
+              What I&apos;m Looking For
+            </Heading>
+            <Text variant="secondary">
+              I&apos;m actively seeking internships in AI Engineering, MLOps, or
+              Generative AI roles at startups and tech companies. If you&apos;re building
+              production AI systems and need someone who understands infrastructure,
+              deployment, and system design—let&apos;s talk.
+            </Text>
+          </Card>
+        </div>
+      </Section>
+    </>
+  );
+}

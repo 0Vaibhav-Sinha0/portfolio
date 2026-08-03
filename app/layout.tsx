@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { SITE_CONFIG } from '@/lib/constants';
+import { Header } from '@/components/layout/Header';
+import { Footer } from '@/components/layout/Footer';
 import '@/styles/globals.css';
 import '@/styles/animations.css';
 
@@ -74,7 +76,11 @@ export default function RootLayout({
         <link rel="icon" href="/favicon.ico" />
       </head>
       <body suppressHydrationWarning>
-        <div id="__next">{children}</div>
+        <Header />
+        <main id="__next" className="min-h-screen pt-20">
+          {children}
+        </main>
+        <Footer />
       </body>
     </html>
   );
