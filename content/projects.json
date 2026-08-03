@@ -1,0 +1,194 @@
+[
+  {
+    "id": "production-rag",
+    "title": "Production-Grade Agentic RAG Platform",
+    "slug": "production-rag",
+    "summary": "Enterprise RAG system with agentic retrieval, built with LangGraph and deployed on GCP.",
+    "heroImage": "/images/projects/rag-hero.png",
+    "category": "AI Systems",
+    "featured": true,
+    "date": "2024",
+    "duration": "3 months",
+    "stats": {
+      "deployment": "GCP Cloud Run",
+      "scalability": "1000+ requests/day",
+      "users": "3+ teams"
+    },
+    "techStack": [
+      "LangGraph",
+      "FastAPI",
+      "Terraform",
+      "GCP",
+      "Cloud Run",
+      "Eventarc",
+      "Cloud SQL",
+      "Redis",
+      "Qdrant",
+      "Vertex AI",
+      "RAGAS"
+    ],
+    "githubUrl": "https://github.com/0Vaibhav-Sinha0/production-grade-rag",
+    "liveUrl": null,
+    "documentationUrl": "https://github.com/0Vaibhav-Sinha0/production-grade-rag/blob/main/README.md",
+    "challenges": [
+      "Managing RAG retrieval latency at scale",
+      "Handling diverse document formats",
+      "Implementing cost-effective vector storage",
+      "Building production-ready error handling"
+    ],
+    "lessonsLearned": [
+      "Lesson 1",
+      "Lesson 2",
+      "Lesson 3"
+    ]
+  },
+  {
+    "id": "github-reviewer",
+    "title": "AI GitHub Code Reviewer",
+    "slug": "github-reviewer",
+    "summary": "Multi-agent AI system for automated code review using GitHub webhooks and LangGraph.",
+    "heroImage": "/images/projects/github-reviewer-hero.png",
+    "category": "AI Workflow",
+    "featured": true,
+    "date": "2024",
+    "duration": "2 months",
+    "stats": {
+      "deployment": "Cloud Run",
+      "reviews": "100+ PRs analyzed",
+      "accuracy": "95%+ precision"
+    },
+    "techStack": [
+      "LangGraph",
+      "GitHub Webhooks",
+      "FastAPI",
+      "Docker",
+      "Claude API",
+      "GCP"
+    ],
+    "githubUrl": "https://github.com/0Vaibhav-Sinha0/github-code-reviewer",
+    "liveUrl": null,
+    "documentationUrl": "https://github.com/0Vaibhav-Sinha0/github-code-reviewer/blob/main/README.md",
+    "challenges": [
+      "Real-time webhook processing",
+      "Multi-agent coordination",
+      "Context window optimization"
+    ],
+    "lessonsLearned": [
+      "Lesson 1",
+      "Lesson 2"
+    ]
+  },
+  {
+    "id": "security-pipeline",
+    "title": "Network Security ML Pipeline",
+    "slug": "security-pipeline",
+    "summary": "End-to-end ML pipeline for network anomaly detection using MLflow and DagsHub.",
+    "heroImage": "/images/projects/security-pipeline-hero.png",
+    "category": "MLOps",
+    "featured": true,
+    "date": "2024",
+    "duration": "2.5 months",
+    "stats": {
+      "deployment": "AWS",
+      "detection": "98% anomaly detection",
+      "latency": "< 100ms inference"
+    },
+    "techStack": [
+      "MLflow",
+      "DagsHub",
+      "Docker",
+      "FastAPI",
+      "MongoDB",
+      "GitHub Actions",
+      "AWS",
+      "Scikit-learn"
+    ],
+    "githubUrl": "https://github.com/0Vaibhav-Sinha0/network-security-ml",
+    "liveUrl": null,
+    "documentationUrl": "https://github.com/0Vaibhav-Sinha0/network-security-ml/blob/main/README.md",
+    "challenges": [
+      "Handling imbalanced datasets",
+      "Real-time model serving",
+      "Drift detection and retraining"
+    ],
+    "lessonsLearned": [
+      "Lesson 1",
+      "Lesson 2"
+    ]
+  },
+  {
+    "id": "cancer-detection",
+    "title": "Brain & Breast Cancer Detection System",
+    "slug": "cancer-detection",
+    "summary": "Deep learning system for medical image analysis with interpretability using GradCAM.",
+    "heroImage": "/images/projects/cancer-detection-hero.png",
+    "category": "Deep Learning",
+    "featured": false,
+    "date": "2023",
+    "duration": "2 months",
+    "stats": {
+      "accuracy": "96%",
+      "deployment": "Hugging Face",
+      "users": "Educational"
+    },
+    "techStack": [
+      "TensorFlow",
+      "CNN",
+      "GradCAM",
+      "FastAPI",
+      "Streamlit",
+      "Hugging Face",
+      "Docker"
+    ],
+    "githubUrl": "https://github.com/0Vaibhav-Sinha0/cancer-detection",
+    "liveUrl": "https://huggingface.co/spaces/0Vaibhav-Sinha0/cancer-detection",
+    "documentationUrl": "https://github.com/0Vaibhav-Sinha0/cancer-detection/blob/main/README.md",
+    "challenges": [
+      "Medical image preprocessing",
+      "Model interpretability",
+      "Handling small datasets"
+    ],
+    "lessonsLearned": [
+      "Lesson 1",
+      "Lesson 2"
+    ]
+  },
+  {
+    "id": "clinical-trials",
+    "title": "Multi-Agent Clinical Trial Intelligence",
+    "slug": "clinical-trials",
+    "summary": "LangGraph-based multi-agent system for clinical trial matching and analysis.",
+    "heroImage": "/images/projects/clinical-trials-hero.png",
+    "category": "Agentic AI",
+    "featured": true,
+    "date": "2024",
+    "duration": "3 months",
+    "stats": {
+      "deployment": "GCP Cloud Run",
+      "trials": "500k+ indexed",
+      "latency": "< 2s response"
+    },
+    "techStack": [
+      "LangGraph",
+      "LangMem",
+      "FastAPI",
+      "PostgreSQL",
+      "GCP",
+      "ClinicalTrials.gov API",
+      "PubMed API"
+    ],
+    "githubUrl": "https://github.com/0Vaibhav-Sinha0/clinexus",
+    "liveUrl": null,
+    "documentationUrl": "https://github.com/0Vaibhav-Sinha0/clinexus/blob/main/README.md",
+    "challenges": [
+      "Multi-agent coordination",
+      "Data integration from multiple APIs",
+      "Patient-trial matching accuracy"
+    ],
+    "lessonsLearned": [
+      "Lesson 1",
+      "Lesson 2",
+      "Lesson 3"
+    ]
+  }
+]
