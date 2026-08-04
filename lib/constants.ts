@@ -59,8 +59,6 @@ export const SKILLS_CATEGORIES = [
 
 export const PROJECTS = [
   'production-rag',
-  'github-reviewer',
   'security-pipeline',
-  'cancer-detection',
   'clinical-trials',
 ];

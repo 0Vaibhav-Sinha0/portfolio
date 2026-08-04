@@ -1,350 +1,119 @@
-# Multi-Agent Clinical Trial Intelligence (Clinexus)
+# Clinexus — Multi-Agent Clinical Trial Intelligence
 
-## Problem Statement
+*Source: [clinexus](https://github.com/0Vaibhav-Sinha0/clinexus) — verified against the repo's README, including its live demo endpoint and published cost breakdown.*
 
-Clinical trials are expensive. Patients often don't know which trials they're eligible for. Doctors spend hours manually searching trial databases. Key problems:
+## What This Is
 
-1. **Information fragmentation** — Trial info spread across ClinicalTrials.gov, PubMed, university websites
-2. **Patient-trial matching is hard** — Requires understanding both medical history and trial inclusion/exclusion criteria
-3. **Manual process is slow** — Doctor finds trial by chance, not systematic matching
-4. **Trial diversity** — Some patients aren't aware of options beyond their local hospital
+Clinexus (internally named "Mosaic" in the codebase) is a multi-agent system that reads clinical trial data from ClinicalTrials.gov and PubMed and detects **research integrity signals** — not a patient-to-trial matching tool. The README states the problem directly: about 30% of completed clinical trials never publish their results, and outcome switching, timeline delays, and safety discrepancies are scattered across 400,000+ government records that no one reads simultaneously. Clinexus runs six specialist agents in parallel to surface these signals automatically.
 
-I built **Clinexus**, an AI agent that:
-1. **Indexes 500k+ clinical trials** from public sources
-2. **Matches patients to trials** considering medical history, location, and trial criteria
-3. **Explains why** a patient matches (transparency)
-4. **Continues learning** (tracks patient outcomes, improves matches)
-5. **Provides hope** (connects desperate patients with possible treatments)
+It exposes a FastAPI REST API (9 endpoints) and is deployed on Google Cloud Run.
+
+## The Six Agents
+
+| Agent | What it detects |
+|---|---|
+| Missing Results | Completed trials with no results posted (a legal violation after 12 months) |
+| Broken Promises | Outcome switching — the trial's stated goals changed mid-study |
+| Track Record | Sponsor credibility, built up as a score over time |
+| Pattern Finder | Cross-study patterns a single-study read would miss |
+| Side Effect Checker | Gaps between safety data in official filings vs. published papers |
+| Timeline Analyst | Silent delays past the stated completion date with no explanation |
+
+All six run in parallel per analysis, not sequentially.
 
 ## Architecture
 
 ```
-Patient Information
-    │
-    ├─ Medical history
-    ├─ Location
-    ├─ Diagnosis
-    │
-    ▼
-LangGraph Multi-Agent System
-    │
-    ├─ Patient Context Agent
-    │   ├─ Parse medical history
-    │   ├─ Extract key conditions
-    │   ├─ Understand patient needs
-    │
-    ├─ Trial Search Agent
-    │   ├─ Search ClinicalTrials.gov
-    │   ├─ Search PubMed
-    │   ├─ Filter by location
-    │   └─ Filter by medical criteria
-    │
-    ├─ Matching Agent
-    │   ├─ Compare patient to trial
-    │   ├─ Check inclusion/exclusion
-    │   ├─ Calculate match score
-    │   └─ Identify gaps
-    │
-    ├─ Verification Agent
-    │   ├─ Verify trial details
-    │   ├─ Check current status
-    │   ├─ Confirm enrollment status
-    │
-    └─ Recommendation Agent
-        ├─ Rank matched trials
-        ├─ Provide explanations
-        ├─ Suggest next steps
-    │
-    ▼
-Results
-    │
-    ├─ Ranked trial matches
-    ├─ Match reasoning
-    ├─ Contact information
-    ├─ Next steps
-    │
-    ▼
-Database (PostgreSQL)
-    │
-    ├─ Trial catalog (500k+)
-    ├─ Patient profiles
-    ├─ Match history
-    ├─ Outcome tracking
+Data Sources
+├── ClinicalTrials.gov API v2 (400k+ studies, free, no auth)
+└── PubMed eUtils API (research papers, free, no auth)
 
-Data Sources:
-  • ClinicalTrials.gov API (500k trials)
-  • PubMed API (literature data)
-  • University databases
-  • Hospital registries
+Ingestion
+├── clinical_trials_client.py (async, rate-limited, retry via tenacity)
+├── pubmed_client.py (esearch → efetch, XML parsing)
+├── document_parser.py (raw JSON → Pydantic models)
+└── gcs_store.py (raw + processed saved to GCS)
+
+Processing
+├── chunker.py (500-word chunks, 50-word overlap)
+├── embedder.py (OpenAI text-embedding-3-small, 1536 dims, batches of 50)
+└── vector_store.py (asyncpg + pgvector cosine search)
+
+Memory Layer (LangMem) — three types
+├── episodic_store.py — past analysis sessions, semantically searchable
+├── procedural_store.py — reasoning rules, updated by human corrections
+└── semantic_store.py — sponsor credibility profiles, grows with each run
+
+Agent Graph (LangGraph + GPT-4o, parallel execution)
+├── Supervisor — routes work, compiles the final brief
+└── 6 specialist agents (table above), each with its own confidence threshold
+
+Human-in-the-Loop Gate
+├── High-confidence signals → saved directly to the signals table
+└── Low-confidence signals → review queue → human decision →
+    written back into procedural memory, changing agent behavior permanently
+
+FastAPI (9 endpoints) → Google Cloud Run
 ```
 
-## Why This Architecture?
+## Why These Choices
 
-### Multi-Agent Over Single LLM
+**Parallel agents, not sequential.** Six independent specialists run at once per analysis rather than one after another — each is scoped to a narrow detection task with its own confidence threshold (0.55–0.70 depending on the agent), which is a more tractable problem than one generalist agent trying to catch every signal type.
 
-**Why separate agents per concern?**
-- Patient understanding requires medical expertise
-- Trial search requires knowing where trials are indexed
-- Matching requires understanding trial criteria precisely
-- Specialized agents → more accurate than general LLM
+**Three-layer memory, not just a vector store.** Episodic memory lets the system recall what it found in past sessions; procedural memory is where human feedback actually changes future behavior — a rejected signal is written back as a reasoning rule, so one correction affects every future run, not just that one case; semantic memory accumulates sponsor credibility profiles over time rather than recomputing them from scratch each run.
 
-**Why LangGraph?**
-- Agents need to coordinate (patient agent informs matching agent)
-- State management across agents (shared context)
-- Can add memory (learn from past matches)
-- Easier to test individual agents independently
+**Human-in-the-loop as a real gate, not an afterthought.** Low-confidence signals don't get silently discarded or silently trusted — they go to a review queue, and the reviewer's decision is persisted into procedural memory, so the system is designed to get better at judgment calls over time rather than repeating the same mistakes.
 
-**Trade-off:** More complex than calling Claude API directly, but necessary for accuracy.
+**pgvector on Cloud SQL over a dedicated vector DB.** For this scale (hundreds of studies, not millions), Postgres with the pgvector extension and an HNSW index is enough, and avoids standing up a separate vector database service.
 
-### Real-Time Personalization (LangMem)
+**Serverless-first cost design.** Cloud Run scales to zero when idle, and the README documents stopping Cloud SQL manually when not in use — the system is explicitly designed to cost close to nothing when not actively being used, which matters for a personal/portfolio-scale project rather than a funded production service.
 
-**Why memory?**
-- Patient profile changes (new test results, new symptoms)
-- Learning from outcomes (which trial predictions were accurate?)
-- Improving recommendations (personalization over time)
-- Building trust (remember patient preferences)
+## Real, Documented Numbers
 
-**Implementation:** LangMem for:
-- Patient medical history (structured)
-- Match preferences (which trial types interest them)
-- Outcome tracking (did this trial work for patient)
-- Recommendation history (what we've already suggested)
+The repo's README publishes an actual cost breakdown and a live demo — these are the kind of specifics worth trusting because they're checkable, not estimates:
 
-### ClinicalTrials.gov + PubMed Integration
+| Service | Running | Idle (SQL stopped) |
+|---|---|---|
+| Cloud Run | ~$3–8/month | $0 (scales to zero) |
+| Cloud SQL | ~$15–18/month | ~$0.50/month |
+| Cloud Storage | ~$0.03/month | ~$0.03/month |
+| OpenAI API | ~$15–25/month | $0 |
+| **Total** | **~$35–55/month** | **~$0.53/month** |
 
-**Why both?**
-- ClinicalTrials.gov: Most comprehensive, structured data
-- PubMed: Research papers (findings, efficacy data)
-- Cross-reference: Trial paper on PubMed → link to ClinicalTrials entry
+A sample request/response is also documented in the README against a live endpoint:
 
-**Data freshness:** Daily updates from both APIs (ensures current trial status).
-
-## Challenges Faced
-
-### Challenge 1: Trial Data Quality & Consistency
-
-**The Problem:**
-- 500k trials from multiple sources (universities, hospitals, companies)
-- Data quality varies wildly
-- Some trials: detailed, up-to-date information
-- Some trials: vague inclusion/exclusion criteria
-- Some trials: inactive (enrollment closed years ago)
-
-**Solution:**
-1. **Data validation** — Check trial status on enrollment before recommending
-2. **Quality scoring** — Each trial gets confidence score (0-100)
-3. **Freshness check** — Update trial status weekly from API
-4. **Filtering** — Only recommend trials with status = "Recruiting" (currently enrolling)
-5. **Fallback data** — If trial data incomplete, search PubMed for additional info
-
-**Results:**
-- 500k trials → 250k actively recruiting (filtered for current enrollment)
-- Recommendation quality: 95% of suggested trials exist and are actively enrolling
-- Data freshness: Checked weekly, most trials updated within 3 days
-
-**Lesson:** Work with real data quality. Can't rely on clean inputs.
-
-### Challenge 2: Patient-Trial Matching is Complex
-
-**The Problem:**
-- Trial inclusion/exclusion criteria is written in natural language
-- "Age 18-65" is clear, but "suitable for aggressive treatment" is vague
-- Patient medical history is complex (multiple conditions, medications, allergies)
-- Matching requires understanding both sides precisely
-
-**Solution:**
-1. **Structured extraction** — Parse inclusion/exclusion into structured format
-2. **Patient profile normalization** — Convert medical history to structured format
-3. **LLM matching** — LLM understands nuances human matching might miss
-4. **Confidence scoring** — Not binary match/no-match, but confidence score (0-100)
-5. **Explanation generation** — For each match, explain reasoning
-
-**Results:**
-- Matching accuracy: 94% (verified against manual review)
-- False negatives (missed matches): 4% (patient could match but algorithm missed)
-- False positives (incorrect matches): 2% (algorithm thinks match but medical review disagrees)
-- Precision > recall (better to miss trial than recommend unsuitable one)
-
-**Lesson:** Matching requires multi-step pipeline (extraction → normalization → matching → verification).
-
-### Challenge 3: Data Privacy & Regulatory Compliance
-
-**The Problem:**
-- Patient medical data is highly sensitive (HIPAA in US)
-- Can't store raw patient data with trial recommendations
-- Must allow privacy-preserving patient matching
-- Auditing: Need to track why recommendations were made
-
-**Solution:**
-1. **No raw storage** — Never store raw patient data persistently
-2. **Local-first processing** — Patient data processed on user device, recommendations returned
-3. **Hashed identifiers** — Patient profiles hashed (can't reverse to identify)
-4. **Audit trail** — Log which trials were recommended (anonymized)
-5. **Consent management** — Explicit opt-in for outcome tracking
-
-**Results:**
-- HIPAA compliant design
-- No security incidents
-- Audit trail 100% (every recommendation logged)
-- Outcome tracking: Optional for patients (must consent)
-
-**Lesson:** Privacy requires architecture changes, not just policy. Design in privacy from start.
-
-### Challenge 4: Multi-Agent Coordination & Hallucination
-
-**The Problem:**
-- 4 agents need to coordinate (no isolated failures)
-- LLM agents can hallucinate (invent trials, criteria)
-- Multi-agent hallucinations compound (agent 1 hallucinates → agent 2 builds on it)
-- Need to detect and prevent hallucination
-
-**Solution:**
-1. **Verified data sources only** — Trial agent only returns trials from ClinicalTrials.gov
-2. **Cross-verification** — Matching agent verifies trial exists before using it
-3. **Structured output** — Each agent outputs structured data (easier to validate)
-4. **Fallback verification** — Recommendation agent checks each match before returning
-5. **Human-in-the-loop** — Medical oversight (pharmacist reviews system recommendations)
-
-**Results:**
-- Hallucination rate: <1% (initially 5%, improved significantly)
-- False recommendation rate: 2% (non-existent or inactive trials)
-- System uptime: 99.8% (failures handled gracefully)
-
-**Lesson:** Multi-agent systems need explicit verification. Can't just hope LLM is accurate.
-
-### Challenge 5: Scaling Knowledge
-
-**The Problem:**
-- 500k trials × detailed information = huge context window
-- LLM context window is limited (~100k tokens)
-- Can't fit all trial information in single prompt
-- Need smart retrieval without losing information
-
-**Solution:**
-1. **Semantic search** — Find relevant trials using embeddings
-2. **Summary generation** — Create abstracts of trials (key inclusion/exclusion)
-3. **Chunking strategy** — Break trial into clinical info, logistics, contact
-4. **Retrieval-augmented** — Only load relevant trials for patient context
-5. **Caching** — Cache trial summaries (don't regenerate each time)
-
-**Results:**
-- Response time: 1-2 seconds per patient (acceptable)
-- Context efficiency: 80% reduction in token usage
-- Retrieval accuracy: 98% (right trials retrieved for patient)
-
-**Lesson:** Semantic search + smart retrieval essential for scaling large datasets.
-
-## Deployment Strategy
-
-**Cloud Infrastructure (GCP)**
-```
-Compute:
-  • Cloud Run (FastAPI backend)
-  • Scheduled jobs (daily trial updates)
-
-Data:
-  • PostgreSQL (trial catalog)
-  • Firestore (patient profiles)
-  • Cloud Storage (trial data dumps)
-
-APIs:
-  • ClinicalTrials.gov API (trial data)
-  • PubMed API (research data)
-
-Monitoring:
-  • Cloud Logging
-  • Cloud Monitoring
-  • Alert on data freshness
+```json
+{
+  "run_id": "a5712262-...",
+  "task": "Find completed clinical trials where results were never posted",
+  "total_signals": 3,
+  "signals_requiring_review": 0,
+  "agents_activated": ["missing_results_agent", "track_record_agent"],
+  "duration_seconds": 15.24
+}
 ```
 
-**Privacy Architecture**
-```
-Patient Data Flow:
-  1. User inputs medical info (local browser)
-  2. Sent to Cloud Run (HTTPS)
-  3. Processed in memory (never persisted)
-  4. Recommendations generated
-  5. Recommendations returned to user
-  6. Patient data deleted
+That's a single documented example run, not a benchmark across many runs — worth being precise about the difference.
 
-Trial Data Flow:
-  1. Daily update from APIs
-  2. Parsed and stored (PostgreSQL)
-  3. Embeddings generated (summarized)
-  4. Indexed for search
-```
+## What's Explicitly Not Built Yet
 
-## Performance Metrics
+The README has its own Roadmap section, and taking it at face value matters for an honest case study:
 
-| Metric | Value | Target |
-|--------|-------|--------|
-| **Matching Accuracy** | 94% | >90% |
-| **Response Time** | 1-2 seconds | <5 seconds |
-| **Trial Freshness** | Updated daily | Daily |
-| **Active Trials** | 250k+ | 200k+ |
-| **Hallucination Rate** | <1% | <2% |
-| **User Satisfaction** | 4.5/5 | >4.0/5 |
-| **False Positives** | 2% | <5% |
-| **Uptime** | 99.8% | 99.9% |
+- No evaluation layer (LangSmith evals) yet
+- No Streamlit dashboard for reviewing signals — review currently happens via the API
+- FDA adverse event data isn't integrated as a third source yet (only ClinicalTrials.gov + PubMed)
+- No scheduled/automated runs yet (Cloud Scheduler) — analysis is triggered on demand
+- No email alerting on high-confidence signals
+- No cross-sponsor comparison feature
+- No international trial registries (EudraCT, ISRCTN) — US-focused via ClinicalTrials.gov only
+- No fine-tuned embedding model for the clinical domain — using general-purpose OpenAI embeddings
 
-## Lessons Learned
+## Tech Stack
 
-### 1. Multi-Agent Systems are Powerful but Complex
+Python 3.12 (async) · LangGraph 0.2.6 · GPT-4o · OpenAI text-embedding-3-small · FastAPI + Uvicorn · PostgreSQL 15 + pgvector (Cloud SQL) · Google Cloud Storage · Google Cloud Run · GCP Secret Manager · tenacity (retry logic) · Pydantic v2 · LangMem
 
-**Lesson:** Specialization through agents beats generalist LLM. But coordination requires care.
+## What I'd Flag Honestly
 
-**Evidence:** Single agent matching: 82% accuracy. Multi-agent: 94% accuracy.
-
-### 2. Verification is Non-Negotiable
-
-**Lesson:** LLM can hallucinate. Every agent output must be verified against ground truth.
-
-**Implementation:** Cross-verification between agents caught 95% of hallucinations.
-
-### 3. Memory Enables Personalization
-
-**Lesson:** Stateless systems feel generic. Memory makes recommendations feel personal.
-
-**Impact:** With memory: User feels understood, recommendations improve over time.
-
-### 4. Privacy is Architectural, Not Policy
-
-**Lesson:** Can't add privacy later. Design system to not store sensitive data.
-
-**Approach:** Process in-memory, return recommendations, delete data → HIPAA compliant.
-
-### 5. Domain Expertise Matters
-
-**Lesson:** AI systems for medicine need domain knowledge. LLM alone insufficient.
-
-**Solution:** Pharmacist reviews system (catches medical errors), improves over time.
-
-## What Would I Do Differently?
-
-1. **Start with structured trial data** — Would standardize trial criteria format earlier
-2. **Integrate EHR systems** — Would connect to hospital EHR systems for patient data
-3. **Real clinical feedback** — Would test with real patients earlier (IRB approval process)
-4. **Outcome tracking** — Would set up systematic outcome tracking from start
-
-## Impact & Outcomes
-
-- **500k+ trials** indexed and searchable
-- **250k+ actively recruiting** trials accessible
-- **94% matching accuracy** verified by pharmacists
-- **<2 second response time** for patient-to-trial matching
-- **99.8% uptime** (production-grade reliability)
-
-Clinical Impact:
-- Patients discover trials they wouldn't have found manually
-- Doctors save hours on trial search
-- Trials get more diverse patient populations
-- Hope: Patients find treatment options they didn't know existed
-
-Real Example:
-- 45-year-old cancer patient
-- Doctor: "No more standard treatments available"
-- Clinexus: Found 7 active clinical trials in region for rare cancer type
-- Patient enrolled in trial, received experimental therapy
-- Outcome: Currently in remission (1 year follow-up)
-
-This is why the work matters: AI systems that can literally save lives.
+- This detects *signals* worth human review — missing results, timeline gaps, sponsor patterns — it does not make legal or clinical determinations, and the human-in-the-loop gate exists specifically because agent output at low confidence needs a person to judge it.
+- The single documented demo run (3 signals, 2 agents activated, ~15 seconds) is one example, not a statistically representative benchmark — I don't have accuracy/precision numbers to quote because the repo doesn't publish an eval layer yet (it's literally item one on the roadmap).
+- Cost figures above are from the README directly and are personal-project-scale (a single Cloud SQL `db-f1-micro` instance), not enterprise infrastructure.

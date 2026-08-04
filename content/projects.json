@@ -1,179 +1,110 @@
 [
   {
     "id": "production-rag",
-    "title": "Production-Grade Agentic RAG Platform",
+    "title": "Enterprise Agentic RAG",
     "slug": "production-rag",
-    "summary": "Enterprise RAG system with agentic retrieval, built with LangGraph and deployed on GCP.",
+    "summary": "A LangGraph-based RAG system with guardrails, semantic caching, and persistent memory, deployed as four microservices on GCP Cloud Run with Terraform.",
     "heroImage": "/images/projects/rag-hero.png",
     "category": "AI Systems",
     "featured": true,
-    "date": "2024",
-    "duration": "3 months",
+    "date": "2026",
+    "duration": null,
     "stats": {
-      "deployment": "GCP Cloud Run",
-      "scalability": "1000+ requests/day",
-      "users": "3+ teams"
+      "deployment": "GCP Cloud Run (4 microservices)",
+      "architecture": "Monolith (v1) -> microservices (v2)",
+      "cache": "Redis semantic cache, ~50ms design target on hit"
     },
     "techStack": [
       "LangGraph",
-      "FastAPI",
-      "Terraform",
-      "GCP",
-      "Cloud Run",
-      "Eventarc",
+      "NeMo Guardrails",
+      "Portkey",
+      "Groq Llama 3.3 70B",
+      "Qdrant Cloud",
+      "FlashRank",
+      "Vertex AI Embeddings",
+      "Google Document AI",
       "Cloud SQL",
       "Redis",
-      "Qdrant",
-      "Vertex AI",
+      "Terraform",
       "RAGAS"
     ],
     "githubUrl": "https://github.com/0Vaibhav-Sinha0/production-grade-rag",
     "liveUrl": null,
     "documentationUrl": "https://github.com/0Vaibhav-Sinha0/production-grade-rag/blob/main/README.md",
     "challenges": [
-      "Managing RAG retrieval latency at scale",
-      "Handling diverse document formats",
-      "Implementing cost-effective vector storage",
-      "Building production-ready error handling"
+      "Document AI requires broad multi-region deployment, unlike Cloud Run/GCS which support specific regions",
+      "Logfire observability silently stops tracing if any module logs before logfire.configure() runs",
+      "Eventarc's service agent is created asynchronously, causing a race condition on first Terraform apply",
+      "Exact-match caching doesn't work for natural language; needed semantic (embedding-based) cache instead"
     ],
     "lessonsLearned": [
-      "Lesson 1",
-      "Lesson 2",
-      "Lesson 3"
-    ]
-  },
-  {
-    "id": "github-reviewer",
-    "title": "AI GitHub Code Reviewer",
-    "slug": "github-reviewer",
-    "summary": "Multi-agent AI system for automated code review using GitHub webhooks and LangGraph.",
-    "heroImage": "/images/projects/github-reviewer-hero.png",
-    "category": "AI Workflow",
-    "featured": true,
-    "date": "2024",
-    "duration": "2 months",
-    "stats": {
-      "deployment": "Cloud Run",
-      "reviews": "100+ PRs analyzed",
-      "accuracy": "95%+ precision"
-    },
-    "techStack": [
-      "LangGraph",
-      "GitHub Webhooks",
-      "FastAPI",
-      "Docker",
-      "Claude API",
-      "GCP"
-    ],
-    "githubUrl": "https://github.com/0Vaibhav-Sinha0/github-code-reviewer",
-    "liveUrl": null,
-    "documentationUrl": "https://github.com/0Vaibhav-Sinha0/github-code-reviewer/blob/main/README.md",
-    "challenges": [
-      "Real-time webhook processing",
-      "Multi-agent coordination",
-      "Context window optimization"
-    ],
-    "lessonsLearned": [
-      "Lesson 1",
-      "Lesson 2"
+      "Two-gate design (guardrails, then cache) means blocked requests never reach the LLM or the cache",
+      "In-memory agent state doesn't survive Cloud Run scale-to-zero, so persistent memory (PostgresSaver) was necessary, not optional",
+      "Documenting known platform gotchas (GCP region quirks, IAM race conditions) as you hit them saves the next debugging session"
     ]
   },
   {
     "id": "security-pipeline",
     "title": "Network Security ML Pipeline",
     "slug": "security-pipeline",
-    "summary": "End-to-end ML pipeline for network anomaly detection using MLflow and DagsHub.",
+    "summary": "A modular, production-style ML pipeline for network intrusion detection, ingestion through deployment, built to learn MLOps tooling properly. Explicitly an educational project.",
     "heroImage": "/images/projects/security-pipeline-hero.png",
     "category": "MLOps",
     "featured": true,
-    "date": "2024",
-    "duration": "2.5 months",
+    "date": "2026",
+    "duration": null,
     "stats": {
-      "deployment": "AWS",
-      "detection": "98% anomaly detection",
-      "latency": "< 100ms inference"
+      "deployment": "AWS (S3, ECR, EC2)",
+      "type": "Batch pipeline (not real-time)",
+      "status": "Educational project, per repo README"
     },
     "techStack": [
+      "Python",
+      "Scikit-learn",
       "MLflow",
-      "DagsHub",
+      "MongoDB Atlas",
+      "AWS S3",
+      "AWS ECR",
+      "AWS EC2",
       "Docker",
-      "FastAPI",
-      "MongoDB",
-      "GitHub Actions",
-      "AWS",
-      "Scikit-learn"
+      "GitHub Actions"
     ],
-    "githubUrl": "https://github.com/0Vaibhav-Sinha0/network-security-ml",
+    "githubUrl": "https://github.com/0Vaibhav-Sinha0/network-security",
     "liveUrl": null,
-    "documentationUrl": "https://github.com/0Vaibhav-Sinha0/network-security-ml/blob/main/README.md",
+    "documentationUrl": "https://github.com/0Vaibhav-Sinha0/network-security/blob/main/README.md",
     "challenges": [
-      "Handling imbalanced datasets",
-      "Real-time model serving",
-      "Drift detection and retraining"
+      "Structuring a pipeline into clearly separated stages (ingestion, validation, transformation, training, evaluation, pushing) rather than one monolithic script",
+      "Setting up schema-based data validation between pipeline stages",
+      "Wiring MLflow experiment tracking and Docker/AWS deployment infrastructure end-to-end"
     ],
     "lessonsLearned": [
-      "Lesson 1",
-      "Lesson 2"
-    ]
-  },
-  {
-    "id": "cancer-detection",
-    "title": "Brain & Breast Cancer Detection System",
-    "slug": "cancer-detection",
-    "summary": "Deep learning system for medical image analysis with interpretability using GradCAM.",
-    "heroImage": "/images/projects/cancer-detection-hero.png",
-    "category": "Deep Learning",
-    "featured": false,
-    "date": "2023",
-    "duration": "2 months",
-    "stats": {
-      "accuracy": "96%",
-      "deployment": "Hugging Face",
-      "users": "Educational"
-    },
-    "techStack": [
-      "TensorFlow",
-      "CNN",
-      "GradCAM",
-      "FastAPI",
-      "Streamlit",
-      "Hugging Face",
-      "Docker"
-    ],
-    "githubUrl": "https://github.com/0Vaibhav-Sinha0/cancer-detection",
-    "liveUrl": "https://huggingface.co/spaces/0Vaibhav-Sinha0/cancer-detection",
-    "documentationUrl": "https://github.com/0Vaibhav-Sinha0/cancer-detection/blob/main/README.md",
-    "challenges": [
-      "Medical image preprocessing",
-      "Model interpretability",
-      "Handling small datasets"
-    ],
-    "lessonsLearned": [
-      "Lesson 1",
-      "Lesson 2"
+      "A modular pipeline structure with dedicated logging and exception handling pays off even on a learning project",
+      "Real-time serving (FastAPI) and streaming ingestion are meaningfully different problems from a batch training pipeline, correctly scoped as future work rather than half-built"
     ]
   },
   {
     "id": "clinical-trials",
-    "title": "Multi-Agent Clinical Trial Intelligence",
+    "title": "Clinexus: Multi-Agent Clinical Trial Intelligence",
     "slug": "clinical-trials",
-    "summary": "LangGraph-based multi-agent system for clinical trial matching and analysis.",
+    "summary": "Six parallel specialist agents detect research-integrity signals (missing results, outcome switching, sponsor track record) across 400k+ clinical trials from ClinicalTrials.gov and PubMed.",
     "heroImage": "/images/projects/clinical-trials-hero.png",
     "category": "Agentic AI",
     "featured": true,
-    "date": "2024",
-    "duration": "3 months",
+    "date": "2026",
+    "duration": null,
     "stats": {
       "deployment": "GCP Cloud Run",
-      "trials": "500k+ indexed",
-      "latency": "< 2s response"
+      "cost": "$35-55/month running, ~$0.53/month idle (per README)",
+      "agents": "6 parallel specialists + supervisor"
     },
     "techStack": [
       "LangGraph",
+      "GPT-4o",
       "LangMem",
       "FastAPI",
-      "PostgreSQL",
-      "GCP",
+      "PostgreSQL + pgvector",
+      "Google Cloud Run",
+      "Google Cloud Storage",
       "ClinicalTrials.gov API",
       "PubMed API"
     ],
@@ -181,14 +112,14 @@
     "liveUrl": null,
     "documentationUrl": "https://github.com/0Vaibhav-Sinha0/clinexus/blob/main/README.md",
     "challenges": [
-      "Multi-agent coordination",
-      "Data integration from multiple APIs",
-      "Patient-trial matching accuracy"
+      "Detecting research-integrity signals (missing results, outcome switching) requires 6 differently-scoped agents rather than one generalist",
+      "Building a human-in-the-loop gate where rejected signals actually change future agent reasoning, not just get discarded",
+      "Designing three distinct memory types (episodic, procedural, semantic) instead of a single vector store"
     ],
     "lessonsLearned": [
-      "Lesson 1",
-      "Lesson 2",
-      "Lesson 3"
+      "Procedural memory that updates from human corrections is what makes human-in-the-loop actually useful, rather than a rubber stamp",
+      "Serverless-first design (scale-to-zero Cloud Run, stoppable Cloud SQL) keeps a personal project's cost close to zero when idle",
+      "An honest roadmap (no eval layer yet, no dashboard yet) is more useful than overstating what's shipped"
     ]
   }
 ]

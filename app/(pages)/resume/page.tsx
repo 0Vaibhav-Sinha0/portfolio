@@ -75,28 +75,22 @@ export default function ResumePage() {
           <div className="space-y-lg">
             {[
               {
-                title: 'Production-Grade Agentic RAG Platform',
+                title: 'Enterprise Agentic RAG',
                 role: 'AI Engineer',
-                period: '2024',
-                desc: 'Designed and deployed enterprise RAG with LangGraph and GCP',
+                period: '2026',
+                desc: 'LangGraph RAG system with guardrails, semantic caching, and persistent memory, deployed as 4 microservices on GCP Cloud Run via Terraform',
               },
               {
-                title: 'Multi-Agent Clinical Trial Intelligence',
+                title: 'Clinexus: Multi-Agent Clinical Trial Intelligence',
                 role: 'AI Engineer',
-                period: '2024',
-                desc: 'Built LangGraph system for trial matching, 500k+ indexed trials',
-              },
-              {
-                title: 'AI GitHub Code Reviewer',
-                role: 'AI Engineer',
-                period: '2024',
-                desc: 'Multi-agent code review with 95%+ precision',
+                period: '2026',
+                desc: '6 parallel agents detecting research-integrity signals (missing results, outcome switching) across ClinicalTrials.gov and PubMed data',
               },
               {
                 title: 'Network Security ML Pipeline',
                 role: 'ML Engineer',
-                period: '2024',
-                desc: '98% anomaly detection accuracy with MLOps pipeline',
+                period: '2026',
+                desc: 'Modular batch ML pipeline for network intrusion detection: ingestion through deployment, with MLflow tracking and AWS deployment',
               },
             ].map((exp, i) => (
               <div key={i}>

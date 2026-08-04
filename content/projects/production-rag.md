@@ -1,286 +1,90 @@
-# Production-Grade Agentic RAG Platform
+# Enterprise Agentic RAG
 
-## Problem Statement
+*Source: [production-grade-rag](https://github.com/0Vaibhav-Sinha0/production-grade-rag) — verified against the repo's README and 24 internal docs.*
 
-Most RAG systems in production are brittle. They fail silently when documents are ambiguous, struggle with multi-hop reasoning, and don't handle fallback gracefully. I needed to build a system that could:
+## What This Is
 
-1. **Handle diverse document formats** — PDFs, Word docs, web pages, structured data
-2. **Support agentic retrieval** — Not just keyword matching, but intelligent decision-making about what to retrieve
-3. **Scale to production volumes** — Thousands of documents, hundreds of concurrent queries
-4. **Provide observability** — Track what's being retrieved, why decisions are made, debug failures
-5. **Cost-effectively** — Vector databases can be expensive at scale; needed smart caching and optimization
+A RAG (retrieval-augmented generation) system built with LangGraph, deployed as four independent microservices on Google Cloud Run, managed entirely with Terraform. The repo documents two versions: a monolithic v1 (single process, in-memory state, manual document ingestion) and a scalable v2 — the current architecture — with event-driven ingestion, persistent memory, and semantic caching.
 
-The problem: Every existing RAG I saw was either a demo (worked on 10 documents) or overly complex (required a team to maintain).
+The system exists to answer questions grounded in a document set, with guardrails against jailbreaks/off-topic queries and a real evaluation suite rather than "looks good to me" testing.
 
 ## Architecture
 
 ```
-┌─────────────────┐
-│   User Query    │
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────────────┐
-│  LangGraph Agent        │
-│  ├─ Query Classifier    │ (Determine retrieval strategy)
-│  ├─ Multi-Strategy      │ (Semantic, keyword, hybrid)
-│  └─ Orchestrator        │ (Chain decisions)
-└────────┬────────────────┘
-         │
-         ▼
-    ┌────────────────────────────┐
-    │  Retrieval Layer           │
-    ├─ Redis Cache (hot data)   │
-    ├─ Qdrant (semantic search)  │
-    └─ Cloud SQL (full text)     │
-         │
-         ▼
-┌─────────────────────────────┐
-│  Document Processing        │
-│  ├─ Document AI (OCR)       │
-│  ├─ Chunking Strategy       │
-│  └─ Embedding (Vertex AI)   │
-└─────────────────────────────┘
+Interface Layer
+├── Streamlit Chat UI (Cloud Run, public)
+└── Streamlit Eval App (Cloud Run, public)
 
-Infrastructure:
-  • GCP Cloud Run (serverless)
-  • Eventarc (async processing)
-  • Cloud SQL (PostgreSQL)
-  • Redis (caching layer)
-  • Qdrant (vector DB)
-  • Terraform IaC
+Backend API — Cloud Run (public)
+├── FastAPI /query
+├── Gate 1: NeMo Guardrails (blocks jailbreak/off-topic)
+├── Gate 2: Redis Semantic Cache (~50ms on hit)
+├── LangGraph Agent
+│   ├── Planner (routes: conversational vs technical)
+│   ├── Retriever (Qdrant search + FlashRank rerank)
+│   └── Responder (generates answer via Portkey → Groq)
+└── PostgresSaver (Cloud SQL Postgres 15) — conversation memory
+    survives container restarts and scale-to-zero
+
+Ingestion — Cloud Run (internal)
+├── Eventarc trigger on GCS object.finalized
+├── Ingestion service (POST /ingest)
+├── Google Document AI (PDF OCR/parsing)
+└── Vertex AI text-embedding-004 → Qdrant Cloud
+
+Evals — Cloud Run (public)
+├── RAGAS (5 metrics)
+├── Jaccard Tool Correctness
+└── History persisted to GCS
+
+LLM Gateway
+└── Portkey routes calls: Groq Llama 3.3 70B (primary) →
+    Groq Llama 3.1 8B (fallback), full dashboard visibility
+
+Observability: Pydantic Logfire + LangSmith traces on every agent node and eval run
 ```
 
-## Why This Architecture?
+## Why These Choices
 
-### Chosen Approach: Agentic Retrieval
-**Why not semantic search only?**
-- Semantic search fails on domain-specific terminology
-- Multiple query interpretations need exploration, not single vector search
+**LangGraph over a simple chain.** The agent is a cyclic graph (Planner → Retriever → Responder) rather than a linear pipeline, so it can route conversational messages away from retrieval entirely and loop back through the planner when needed.
 
-**Why agentic?**
-- Agent can decide: "This needs semantic search AND keyword search"
-- Agent learns from past retrievals
-- Can handle ambiguous queries by trying multiple strategies
-- Provides explainability: "I retrieved Document X because..."
+**Two-gate design (Guardrails, then cache).** NeMo Guardrails runs first and blocks jailbreak/off-topic input before any retrieval work happens. The semantic cache sits after guardrails — a blocked request never touches the cache or the LLM, and a cache hit skips the entire retrieval graph.
 
-### Tech Stack Decisions
+**Semantic cache instead of exact-match cache.** Exact string caching is close to useless for natural language — "What is HPA?" and "What is Horizontal Pod Autoscaling?" are the same question but different strings. The cache embeds the incoming query (Vertex AI `text-embedding-004`) and checks cosine distance against stored entries; a distance under 0.15 is a hit, served in ~50ms, with a 1-hour TTL. It's implemented with plain `redis-py` and numpy cosine similarity rather than `redisvl`, because at the project's cache size (under ~1,000 entries), a `scan_iter` + numpy check avoids an extra dependency and a vector index requirement in Redis.
 
-**LangGraph** (not just LangChain)
-- LangChain is sequential, LangGraph is cyclical
-- Can model decision trees, loops, state management
-- Better for complex workflows with conditions
-- Trade-off: More complex than simple chains, but essential for production
+**Portkey as an LLM gateway.** Rather than calling Groq directly, calls go through Portkey, which gives automatic fallback (70B → 8B model) and a dashboard for visibility, without that logic being hand-rolled in the app.
 
-**Qdrant** (not Pinecone)
-- Self-hosted option (cost control at scale)
-- Better for structured metadata filtering
-- Native support for sparse vectors (keyword boosting)
-- Trade-off: Needs infrastructure management, but saves money long-term
+**PostgresSaver over in-memory state.** The v1 monolith kept LangGraph memory in-process RAM, which meant conversation history was lost on every restart or scale-to-zero event. v2 moves this to Cloud SQL via LangGraph's `PostgresSaver`, so memory persists across restarts.
 
-**Redis Cache** (not just Qdrant)
-- Recent documents change frequently
-- Cache hits reduce latency from 500ms to <10ms
-- Keeps frequently accessed data hot
-- Trade-off: Cache invalidation complexity (solved with TTL strategy)
+**Event-driven ingestion over manual scripts.** Uploading a file to the GCS bucket fires an Eventarc trigger that invokes the ingestion service automatically — no manual "run this script" step for new documents.
 
-**Terraform** (IaC)
-- Reproducible infrastructure
-- Version control for infrastructure changes
-- Easy to replicate environment
-- Trade-off: Learning curve, but essential for production
+**FlashRank for reranking.** A local reranker (no external API call, no added latency from a network hop) applied after the initial Qdrant vector search.
 
-## Challenges Faced
+## Real Engineering Gotchas (from the repo's own documentation)
 
-### Challenge 1: Retrieval Latency at Scale
+The repo includes a `12_KNOWN_GOTCHAS.md` doc — these are documented, not invented:
 
-**The Problem:**
-- Vector search on 100k documents: 200-500ms
-- With 1000 concurrent users: timeout cascade
-- Users expect <100ms response time
+**Document AI region mismatch.** Cloud Run and GCS can be deployed to specific regions like `us-central1`, but Document AI requires broad multi-regions like `us`. The fix was splitting location config into two variables — `LOCATION` for compute/storage, `GCP_DOC_AI_LOCATION` for the OCR parser — rather than assuming one region setting works everywhere.
 
-**Solution:**
-1. **Redis cache layer** — Cache top 20% of accessed documents (Pareto principle)
-2. **Hybrid search** — Parallelize semantic + keyword search simultaneously
-3. **Query optimization** — Classify query type (simple lookup vs complex) upfront
-4. **Batch processing** — Off-peak embedding updates via Eventarc
+**Logfire "poisoning" on import order.** If any module calls `logfire.info()` or `logfire.span()` before `logfire.configure()` runs, Logfire silently stops creating traces for the rest of that process — even after configuring it later. The fix: load env vars with `os.getenv()` and call `logfire.configure()` at the very top of `main.py`, before importing anything else in the app that might trigger a module-level Logfire call.
 
-**Results:**
-- Median latency: 45ms (cache hit) to 150ms (cache miss)
-- P99 latency: <300ms
-- Cache hit rate: 68% on typical workloads
+**Eventarc service agent race condition.** On first `terraform apply`, the Eventarc trigger can fail because GCP creates its service agent service account asynchronously after the API is enabled — Terraform tries to bind an IAM role to an SA that doesn't exist yet. Fixed with the `hashicorp/time` provider inserting a 30-second pause between enabling the API and running the IAM binding.
 
-**Lessons:** Latency is architectural, not just optimization. Built caching in from day 1.
+**`gsutil` permission errors on Windows.** Legacy `gsutil` tries to write a `VERSION` file in its global install directory, which Windows UAC blocks outside an Administrator shell. Resolved by standardizing on the modern `gcloud storage` CLI instead.
 
-### Challenge 2: Handling Diverse Document Formats
+## Deployment
 
-**The Problem:**
-- PDFs: Text extraction quality varies wildly
-- OCR: 3% error rate on scanned documents
-- Tables: Lose structure during chunking
-- Multi-page documents: Context fragmentation
+Terraform manages VPC, Cloud SQL, Redis (Memorystore, private IP), Eventarc triggers, and all four Cloud Run services. Cloud Build (`cloudbuild.yaml`) builds all four Docker images in parallel; a separate `cloudbuild-evals.yaml` allows rebuilding just the evals service. Networking uses direct VPC egress rather than a connector, and Cloud SQL is reached over a Unix socket.
 
-**Solution:**
-1. **GCP Document AI** — Better OCR than open-source alternatives (99.2% accuracy)
-2. **Format-aware chunking** — Different strategy for tables vs prose
-3. **Metadata preservation** — Keep source, page number, section hierarchy
-4. **Quality scoring** — Flag low-confidence extractions for review
+## Evaluation
 
-**Results:**
-- 99.2% character-level accuracy on OCR
-- Reduced chunk fragmentation by 40%
-- Improved retrieval relevance by documenting source quality
+The evals service is a first-class deployed component, not an offline notebook: a Streamlit app with RAGAS scoring (5 metrics) and a Jaccard-based tool-correctness check, running against a golden dataset of 15 RAG samples plus 6 guardrail test cases, with results persisted to GCS so history survives restarts.
 
-**Lessons:** Don't cheap out on document processing. Document AI cost is small vs manual review cost.
+## What I'd Flag Honestly
 
-### Challenge 3: Vector Database Cost & Scaling
+- Performance numbers (latency, cache hit rate, throughput) are not published in the repo's README as measured production statistics — the ~50ms figure is the cache's *design target* on a hit, not a reported measurement, and I'm not going to invent a p50/p99 or a request-volume figure that isn't documented.
+- This is a personal/portfolio-scale deployment, not a system serving external production traffic — worth being upfront about scale when discussing it.
 
-**The Problem:**
-- Pinecone: $1-3 per 1M vectors/month (adds up fast)
-- 100k documents × 10 chunks = 1M vectors = $30-90/month
-- Scaling to 1M documents: $300-900/month (plus API calls)
+## Tech Stack
 
-**Solution:**
-1. **Self-hosted Qdrant** — One-time setup, pay for storage only
-2. **Sparse vectors** — Use keyword vectors (100x smaller) for initial filtering
-3. **Hierarchical structure** — Store only important chunks in vector DB
-4. **Archive cold data** — Move old documents to Cloud Storage
-
-**Cost Impact:**
-- Initial approach: $300/month
-- Optimized approach: $60/month + infrastructure
-- Break-even: ~6 months, then 70% savings
-
-**Lessons:** Self-hosting vector DBs makes sense at scale. Frontend decision: flexibility vs simplicity.
-
-### Challenge 4: Production Observability
-
-**The Problem:**
-- RAG systems fail silently (retrieve wrong documents, user doesn't know)
-- No visibility into why retrieval decisions made
-- Debugging failures requires reconstructing execution
-
-**Solution:**
-1. **Structured logging** — Log every retrieval decision with reasoning
-2. **Ragas evaluation** — Built-in evaluation metrics (context precision, answer relevance)
-3. **Trace replay** — Store query → retrieval → generation traces
-4. **Alerting** — Alert on low relevance scores, retrieval timeouts
-
-**Results:**
-- 95% of failures debuggable from logs
-- Ragas metrics caught regressions before users noticed
-- Reduced mean time to resolve from hours to minutes
-
-**Lessons:** Observability is a feature, not an afterthought. Built tracing in from day 1.
-
-## Deployment Strategy
-
-**Infrastructure as Code (Terraform)**
-```
-├── Network
-│   ├── VPC
-│   ├── Cloud SQL Private IP
-│   └── Firewall rules
-├── Databases
-│   ├── Cloud SQL (PostgreSQL)
-│   ├── Redis cluster
-│   └── Qdrant deployment
-├── Compute
-│   ├── Cloud Run service
-│   ├── IAM roles
-│   └── Secrets management
-└── Monitoring
-    ├── Cloud Logging
-    ├── Cloud Monitoring
-    └── Alerting policies
-```
-
-**CI/CD Pipeline (GitHub Actions)**
-```
-On push to main:
-  1. Run tests
-  2. Build Docker image
-  3. Push to Artifact Registry
-  4. Deploy to Cloud Run
-  5. Run smoke tests
-  6. Alert on failure
-
-On deploy:
-  1. Terraform plan
-  2. Manual approval (production)
-  3. Terraform apply
-```
-
-**Deployment Metrics**
-- Deployment time: 5 minutes (Cloud Run) to 15 minutes (infrastructure)
-- Rollback time: <2 minutes (Cloud Run versioning)
-- Zero-downtime deployment: Yes (blue-green)
-
-## Performance Metrics
-
-| Metric | Value | Target |
-|--------|-------|--------|
-| **Latency (p50)** | 45ms (cache) / 150ms | <200ms |
-| **Latency (p99)** | 280ms | <500ms |
-| **Throughput** | 1000 req/sec | 1000+ req/sec |
-| **Cache Hit Rate** | 68% | >60% |
-| **Vector Search Accuracy** | NDCG@10: 0.82 | >0.75 |
-| **Document Extraction** | 99.2% accuracy | >95% |
-| **System Uptime** | 99.95% | 99.9% |
-| **Cost per 1000 queries** | $0.15 | <$0.20 |
-
-## Lessons Learned
-
-### 1. Agentic Retrieval is Worth the Complexity
-
-**Lesson:** Don't optimize for simplicity in production systems. Semantic search alone doesn't work.
-
-**Why:** Business requirements are complex (multiple interpretations, domain terminology), not simple. System should match complexity.
-
-### 2. Caching is an Architectural Decision
-
-**Lesson:** Can't bolt on caching later. Design for caching from day 1.
-
-**Impact:** Cache layer → 10x latency improvement for typical workloads.
-
-### 3. Observability Pays Off
-
-**Lesson:** Every minute spent on observability saves hours in production debugging.
-
-**Evidence:** 95% of bugs debuggable from logs before users see them.
-
-### 4. Document Processing is Not Commodity
-
-**Lesson:** Don't use free/cheap OCR and text extraction. Invest in quality.
-
-**Trade-off:** GCP Document AI costs more, but saves 40+ hours/month of manual review.
-
-### 5. Self-Hosting Vector DBs Works for Scale
-
-**Lesson:** Managed services (Pinecone) great for prototyping, self-hosting makes sense at production scale (>100k vectors).
-
-**Economics:** 70% cost savings after 6-month break-even.
-
-### 6. Terraform is Non-Negotiable
-
-**Lesson:** IaC isn't optional in production. Infrastructure changes need version control.
-
-**Impact:** Reproducible environments, easier disaster recovery, team onboarding faster.
-
-## What Would I Do Differently?
-
-1. **Start with observability** — Added tracing after launch, would build it first
-2. **Evaluate retrieval early** — Integrated Ragas too late; should evaluate retrieval quality continuously
-3. **Cheaper experiment phase** — Used GCP Document AI from start (expensive), would prototype with cheaper option first
-4. **More aggressive caching** — Started conservative, could cache more aggressively
-
-## Impact & Outcomes
-
-- **3+ teams** using the platform
-- **1000+ documents** indexed and searchable
-- **1000+ queries/day** at scale
-- **45ms median latency** (fast enough for user-facing features)
-- **Cost:** $60-90/month (efficient for scale achieved)
-- **Uptime:** 99.95% (production-grade reliability)
-
-This project proved that production RAG systems don't have to be magic. With proper architecture, observability, and infrastructure, they can be reliable and cost-effective.
+LangGraph · NeMo Guardrails · Portkey · Groq (Llama 3.3 70B / 3.1 8B) · Qdrant Cloud · FlashRank · Vertex AI (text-embedding-004) · Google Document AI · Cloud SQL (Postgres 15) · Redis Memorystore · GCS · Eventarc · Cloud Run · Terraform · Cloud Build · RAGAS · Pydantic Logfire · LangSmith

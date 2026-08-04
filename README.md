@@ -5,11 +5,9 @@ Production-grade AI Engineer portfolio website built with **Next.js 14**, **Reac
 ## 🎯 Overview
 
 This portfolio showcases:
-- **Production-Grade Agentic RAG Platform** — Enterprise RAG on GCP
-- **AI GitHub Code Reviewer** — Multi-agent code review system
-- **Network Security ML Pipeline** — Anomaly detection with MLOps
-- **Brain & Breast Cancer Detection** — Deep learning for medical imaging
-- **Clinical Trial Intelligence** — Multi-agent clinical trial matching
+- **Enterprise Agentic RAG** — LangGraph RAG system with guardrails, semantic caching, and persistent memory on GCP
+- **Network Security ML Pipeline** — Modular batch ML pipeline for intrusion detection (educational project)
+- **Clinexus** — Multi-agent system detecting research-integrity signals across clinical trials
 
 ## 🛠️ Tech Stack
 
