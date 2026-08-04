@@ -15,7 +15,9 @@ The two fabricated projects were removed from `content/projects.json`, their cas
 
 ## Known Remaining Gap
 
-`content/skills.json` was also generated without being sourced from anything — it's a generic "AI engineer" skill list, not a verified list of what this portfolio's owner actually knows. It has not yet been corrected pending the owner's input on their real skill set. Treat it as unverified until updated.
+None currently open. `content/skills.json` was rebuilt on 2026-08-04 using only skills evidenced in the `requirements.txt` / dependency files and READMEs of the 3 real repos (not guessed) — see that file's `_source_note`. It's a floor, not a complete picture: it only reflects what these 3 projects evidence, not the owner's full skill set. Two source discrepancies worth noting if this is revisited:
+- `network-security`'s `requirements.txt` lists `fastapi`, but its README calls FastAPI serving "future work" — the repo is internally inconsistent on this point.
+- `clinexus`'s `requirements.txt` lists `langchain-groq`, `torch`, and `sentence-transformers` alongside the README's stated GPT-4o/OpenAI-embeddings stack — there may be an alternate/local model path not documented in the README.
 
 ## Why This Note Exists
 

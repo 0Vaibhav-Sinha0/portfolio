@@ -4,79 +4,79 @@ import React from 'react';
 import { Section } from '@/components/common/Section';
 import { Badge } from '@/components/common/Badge';
 import { Heading } from '@/components/common/Heading';
+import { Text } from '@/components/common/Text';
 import { Card } from '@/components/common/Card';
 import skillsData from '@/content/skills.json';
 
 const skillsConfig = [
+  { title: 'Programming', key: 'programming', description: 'Core languages' },
   {
-    title: 'Programming',
-    key: 'programming',
-    description: 'Core programming languages',
+    title: 'AI Orchestration',
+    key: 'aiOrchestration',
+    description: 'Agent frameworks and orchestration',
   },
   {
-    title: 'Machine Learning',
-    key: 'ml',
-    description: 'ML frameworks and libraries',
+    title: 'LLMs & Embeddings',
+    key: 'llmsAndEmbeddings',
+    description: 'Models and embedding providers used',
   },
   {
-    title: 'Deep Learning',
-    key: 'deepLearning',
-    description: 'Neural networks and computer vision',
+    title: 'RAG & Retrieval',
+    key: 'ragAndRetrieval',
+    description: 'Vector search, reranking, and evaluation',
   },
   {
-    title: 'Generative AI',
-    key: 'generativeAI',
-    description: 'LLMs and generative systems',
+    title: 'Guardrails & Gateways',
+    key: 'guardrailsAndGateways',
+    description: 'Safety rails and LLM routing',
   },
   {
-    title: 'LLMs',
-    key: 'llms',
-    description: 'Large language models',
+    title: 'Classical ML',
+    key: 'classicalML',
+    description: 'Traditional ML and experiment tracking',
   },
   {
-    title: 'Agentic AI',
-    key: 'agenticAI',
-    description: 'Agent systems and orchestration',
+    title: 'Cloud & Infrastructure',
+    key: 'cloudAndInfra',
+    description: 'Cloud platforms and IaC',
+  },
+  { title: 'Databases', key: 'databases', description: 'Data storage' },
+  {
+    title: 'Backend Frameworks',
+    key: 'backendFrameworks',
+    description: 'API and app frameworks',
   },
   {
-    title: 'Cloud',
-    key: 'cloud',
-    description: 'Cloud platforms and infrastructure',
+    title: 'DevOps & Observability',
+    key: 'devopsAndObservability',
+    description: 'CI/CD, tracing, monitoring',
   },
   {
-    title: 'Databases',
-    key: 'databases',
-    description: 'Data storage solutions',
-  },
-  {
-    title: 'DevOps',
-    key: 'devops',
-    description: 'Deployment and operations',
-  },
-  {
-    title: 'MLOps',
-    key: 'mlops',
-    description: 'ML pipeline and model management',
-  },
-  {
-    title: 'Frameworks',
-    key: 'frameworks',
-    description: 'Web and ML frameworks',
-  },
-  {
-    title: 'Backend',
-    key: 'backend',
-    description: 'Backend architecture patterns',
+    title: 'Data Validation',
+    key: 'dataValidation',
+    description: 'Schema and type validation',
   },
 ];
 
 export default function SkillsPage() {
   return (
-    <Section title="Skills" subtitle="What I work with">
+    <Section
+      title="Skills"
+      subtitle="What I've actually used, sourced from my shipped projects"
+    >
+      <div className="max-w-content mx-auto mb-2xl">
+        <Text variant="tertiary" size="sm">
+          Every skill below appears in the dependencies or documentation of a
+          project on this site — nothing here is aspirational.
+        </Text>
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-lg max-w-content mx-auto">
         {skillsConfig.map((category) => {
           const categorySkills =
-            skillsData[category.key as keyof typeof skillsData] || [];
+            (skillsData as Record<string, string[]>)[category.key] || [];
+
+          if (categorySkills.length === 0) return null;
 
           return (
             <Card key={category.key} className="p-lg">
@@ -87,9 +87,9 @@ export default function SkillsPage() {
                 {category.description}
               </p>
               <div className="flex flex-wrap gap-sm">
-                {categorySkills.map((skill: any) => (
-                  <Badge key={skill.name || skill} variant="accent" size="sm">
-                    {skill.name || skill}
+                {categorySkills.map((skill: string) => (
+                  <Badge key={skill} variant="accent" size="sm">
+                    {skill}
                   </Badge>
                 ))}
               </div>

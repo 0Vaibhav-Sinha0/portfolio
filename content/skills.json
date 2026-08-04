@@ -1,97 +1,70 @@
 {
+  "_source_note": "Every entry here appears in a requirements.txt, README tech-stack table, or source tree of production-grade-rag, network-security, or clinexus. This is a floor, not a full picture \u2014 it only reflects what these 3 repos evidence, not the owner's complete skill set. See CONTENT_CORRECTION.md.",
   "programming": [
     "Python",
-    "TypeScript",
-    "JavaScript",
-    "SQL",
-    "Go",
-    "Bash"
+    "SQL"
   ],
-  "ml": [
-    "PyTorch",
-    "TensorFlow",
-    "Scikit-learn",
-    "XGBoost",
-    "Hugging Face",
-    "ONNX"
-  ],
-  "deepLearning": [
-    "CNNs",
-    "RNNs",
-    "Transformers",
-    "GANs",
-    "GradCAM",
-    "Model Interpretability"
-  ],
-  "generativeAI": [
-    "LLMs",
-    "RAG Systems",
-    "Prompt Engineering",
-    "Fine-tuning",
-    "Vision-Language Models"
-  ],
-  "llms": [
-    "GPT-4",
-    "Claude",
-    "Llama",
-    "Mistral",
-    "Vertex AI Models"
-  ],
-  "agenticAI": [
+  "aiOrchestration": [
     "LangGraph",
     "LangChain",
-    "Multi-Agent Systems",
-    "Agent Orchestration",
-    "ReAct Pattern"
+    "LangMem",
+    "Multi-Agent Systems"
   ],
-  "cloud": [
+  "llmsAndEmbeddings": [
+    "GPT-4o",
+    "Groq (Llama 3.3 70B / 3.1 8B)",
+    "Vertex AI text-embedding-004",
+    "OpenAI text-embedding-3-small",
+    "Sentence-Transformers",
+    "PyTorch"
+  ],
+  "ragAndRetrieval": [
+    "Qdrant",
+    "pgvector",
+    "FlashRank (reranking)",
+    "Semantic Caching",
+    "RAGAS",
+    "DeepEval"
+  ],
+  "guardrailsAndGateways": [
+    "NeMo Guardrails",
+    "Portkey (LLM Gateway)"
+  ],
+  "classicalML": [
+    "Scikit-learn",
+    "MLflow",
+    "DagsHub"
+  ],
+  "cloudAndInfra": [
     "Google Cloud Platform",
-    "AWS",
+    "Google Cloud Run",
+    "Google Cloud Storage",
+    "Google Cloud SQL",
+    "Google Document AI",
+    "Google Secret Manager",
+    "AWS (S3, ECR, EC2)",
     "Terraform",
     "Docker",
-    "Kubernetes",
-    "Cloud Run",
-    "Lambda"
+    "Eventarc"
   ],
   "databases": [
     "PostgreSQL",
     "MongoDB",
-    "Redis",
-    "Qdrant",
-    "Pinecone",
-    "Cloud SQL"
+    "Redis"
   ],
-  "devops": [
-    "GitHub Actions",
-    "Docker",
-    "CI/CD",
-    "Terraform",
-    "Infrastructure as Code",
-    "Monitoring & Logging"
-  ],
-  "mlops": [
-    "MLflow",
-    "DagsHub",
-    "Model Registry",
-    "Experiment Tracking",
-    "Model Serving",
-    "RAGAS",
-    "Drift Detection"
-  ],
-  "frameworks": [
+  "backendFrameworks": [
     "FastAPI",
-    "Flask",
-    "Next.js",
-    "React",
-    "Streamlit",
-    "Django"
+    "Uvicorn",
+    "Streamlit"
   ],
-  "backend": [
-    "API Design",
-    "REST APIs",
-    "Event-Driven Architecture",
-    "Database Design",
-    "Authentication & Authorization",
-    "Caching Strategies"
+  "devopsAndObservability": [
+    "GitHub Actions",
+    "Google Cloud Build",
+    "Pydantic Logfire",
+    "LangSmith",
+    "Langfuse"
+  ],
+  "dataValidation": [
+    "Pydantic"
   ]
 }

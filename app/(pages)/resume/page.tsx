@@ -119,28 +119,33 @@ export default function ResumePage() {
           <div className="space-y-lg">
             {[
               {
-                title: 'AI & Machine Learning',
+                title: 'AI & Orchestration',
                 skills:
-                  'LangGraph, PyTorch, TensorFlow, RAG Systems, LLMs, Multi-Agent AI',
+                  'LangGraph, LangChain, LangMem, Multi-Agent Systems, RAGAS, DeepEval',
+              },
+              {
+                title: 'LLMs, Embeddings & Retrieval',
+                skills:
+                  'GPT-4o, Groq (Llama 3.3 70B), Vertex AI Embeddings, Qdrant, pgvector, FlashRank',
               },
               {
                 title: 'Cloud & Infrastructure',
                 skills:
-                  'GCP, AWS, Terraform, Docker, Cloud Run, CI/CD, GitHub Actions',
+                  'Google Cloud Platform, Cloud Run, Cloud SQL, AWS (S3, ECR, EC2), Terraform, Docker',
               },
               {
-                title: 'Backend & APIs',
+                title: 'Backend & Data',
                 skills:
-                  'FastAPI, REST APIs, Event-Driven Architecture, Database Design',
+                  'FastAPI, PostgreSQL, MongoDB, Redis, Pydantic',
               },
               {
-                title: 'MLOps & Deployment',
+                title: 'MLOps & Observability',
                 skills:
-                  'MLflow, DagsHub, Model Serving, Monitoring, Drift Detection',
+                  'MLflow, DagsHub, GitHub Actions, Pydantic Logfire, LangSmith',
               },
               {
                 title: 'Programming',
-                skills: 'Python, TypeScript, SQL, Go, Bash',
+                skills: 'Python, SQL',
               },
             ].map((category, i) => (
               <div key={i}>

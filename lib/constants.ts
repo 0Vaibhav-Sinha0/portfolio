@@ -44,17 +44,16 @@ export const TECH_STACK = {
 
 export const SKILLS_CATEGORIES = [
   'Programming',
-  'Machine Learning',
-  'Deep Learning',
-  'Generative AI',
-  'LLMs',
-  'Agentic AI',
-  'Cloud',
+  'AI Orchestration',
+  'LLMs & Embeddings',
+  'RAG & Retrieval',
+  'Guardrails & Gateways',
+  'Classical ML',
+  'Cloud & Infrastructure',
   'Databases',
-  'DevOps',
-  'MLOps',
-  'Frameworks',
-  'Backend',
+  'Backend Frameworks',
+  'DevOps & Observability',
+  'Data Validation',
 ];
 
 export const PROJECTS = [
