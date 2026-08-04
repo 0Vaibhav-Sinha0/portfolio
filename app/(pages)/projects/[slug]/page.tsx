@@ -67,6 +67,10 @@ export default function ProjectDetailPage({ params }: PageProps) {
               </Link>
             )}
           </div>
+          <Text variant="tertiary" size="2xs" className="mt-lg">
+            Every claim on this page is sourced from the repository linked
+            above — open it to verify.
+          </Text>
         </div>
       </Section>
 

@@ -37,7 +37,7 @@ export async function MarkdownContent({ source }: MarkdownContentProps) {
         [&_em]:text-text-secondary
         [&_a]:text-accent hover:[&_a]:text-accent-light [&_a]:transition-colors
         [&_code]:font-mono [&_code]:text-sm [&_code]:bg-bg-tertiary [&_code]:px-sm [&_code]:py-0.5 [&_code]:rounded-sm [&_code]:text-accent
-        [&_pre]:bg-bg-tertiary [&_pre]:border [&_pre]:border-border-default [&_pre]:rounded-md [&_pre]:p-lg [&_pre]:overflow-x-auto [&_pre]:mb-lg [&_pre]:text-sm [&_pre]:font-mono [&_pre]:leading-relaxed
+        [&_pre]:relative [&_pre]:bg-bg-tertiary [&_pre]:border [&_pre]:border-border-default [&_pre]:rounded-md [&_pre]:p-lg [&_pre]:overflow-x-auto [&_pre]:mb-lg [&_pre]:text-xs sm:[&_pre]:text-sm [&_pre]:font-mono [&_pre]:leading-relaxed [&_pre]:whitespace-pre
         [&_pre_code]:bg-transparent [&_pre_code]:px-0 [&_pre_code]:py-0 [&_pre_code]:text-text-secondary
         [&_table]:w-full [&_table]:border-collapse [&_table]:text-sm [&_table]:mb-lg
         [&_th]:border [&_th]:border-border-default [&_th]:bg-bg-tertiary [&_th]:px-md [&_th]:py-sm [&_th]:text-left [&_th]:font-semibold
