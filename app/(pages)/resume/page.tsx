@@ -7,18 +7,22 @@ import { Text } from '@/components/common/Text';
 import { Button } from '@/components/common/Button';
 import { Card } from '@/components/common/Card';
 import { Badge } from '@/components/common/Badge';
+import { Tooltip } from '@/components/common/Tooltip';
 import { SITE_CONFIG } from '@/lib/constants';
 
 export default function ResumePage() {
   return (
     <>
       <Section title="Resume" centered>
-        <div className="max-w-3xl mx-auto mb-2xl">
-          <Button variant="primary" size="lg">
-            <a href="/resume.pdf" download className="text-bg-primary">
+        <div className="max-w-3xl mx-auto mb-2xl flex flex-col items-center gap-sm">
+          <Tooltip content="PDF download will be available once the resume is finalized">
+            <Button variant="primary" size="lg" disabled aria-disabled="true">
               Download PDF
-            </a>
-          </Button>
+            </Button>
+          </Tooltip>
+          <Text variant="tertiary" size="xs">
+            Coming soon — everything below is up to date
+          </Text>
         </div>
 
         {/* Contact */}

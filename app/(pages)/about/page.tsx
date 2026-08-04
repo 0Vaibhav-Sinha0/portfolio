@@ -19,13 +19,13 @@ export default function AboutPage() {
               <Text>
                 I&apos;m a first-year B.Tech student in Computer Science (Data Science
                 specialization) at Guru Gobind Singh Educational Society. While still
-                in college, I&apos;m building production-grade AI systems and contributing
-                to the open-source ML community.
+                in college, I&apos;m building production-grade AI systems on my own —
+                the three projects on this site are the proof.
               </Text>
               <Text>
                 My focus is on <strong>engineering</strong> rather than research. I
-                believe in shipping real systems that work at scale, with proper
-                infrastructure, monitoring, and deployment pipelines.
+                believe in shipping real systems with proper infrastructure,
+                observability, and deployment pipelines — not just notebooks.
               </Text>
             </div>
           </Card>

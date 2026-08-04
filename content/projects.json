@@ -10,9 +10,9 @@
     "date": "2026",
     "duration": null,
     "stats": {
-      "deployment": "GCP Cloud Run (4 microservices)",
-      "architecture": "Monolith (v1) -> microservices (v2)",
-      "cache": "Redis semantic cache, ~50ms design target on hit"
+      "deployment": "GCP Cloud Run (4 services)",
+      "architecture": "v1 monolith -> v2 microservices",
+      "cache": "Redis semantic cache (~50ms target)"
     },
     "techStack": [
       "LangGraph",
@@ -55,8 +55,8 @@
     "duration": null,
     "stats": {
       "deployment": "AWS (S3, ECR, EC2)",
-      "type": "Batch pipeline (not real-time)",
-      "status": "Educational project, per repo README"
+      "type": "Batch pipeline",
+      "status": "Educational project"
     },
     "techStack": [
       "Python",
@@ -94,8 +94,8 @@
     "duration": null,
     "stats": {
       "deployment": "GCP Cloud Run",
-      "cost": "$35-55/month running, ~$0.53/month idle (per README)",
-      "agents": "6 parallel specialists + supervisor"
+      "cost": "$35-55/mo (per README)",
+      "agents": "6 specialists + supervisor"
     },
     "techStack": [
       "LangGraph",

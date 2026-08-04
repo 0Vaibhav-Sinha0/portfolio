@@ -46,7 +46,8 @@ export function slugify(text: string): string {
 export function isExternalUrl(url: string): boolean {
   try {
     const urlObj = new URL(url);
-    return urlObj.hostname !== typeof window !== 'undefined' ? window.location.hostname : '';
+    if (typeof window === 'undefined') return true;
+    return urlObj.hostname !== window.location.hostname;
   } catch {
     return false;
   }

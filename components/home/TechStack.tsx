@@ -16,7 +16,7 @@ export const TechStack: React.FC = () => {
 
   return (
     <Section title="Tech Stack" centered>
-      <Grid cols={{ mobile: 1, tablet: 2, desktop: 3 }} gap="2xl">
+      <Grid cols={{ mobile: 1, tablet: 2, desktop: 3 }} gap="xl">
         {categories.map((category) => (
           <div key={category.label} className="text-center">
             <Heading level={4} className="mb-lg text-lg">

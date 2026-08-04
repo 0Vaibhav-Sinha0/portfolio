@@ -74,7 +74,7 @@ export default function SkillsPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-lg max-w-content mx-auto">
         {skillsConfig.map((category) => {
           const categorySkills =
-            (skillsData as Record<string, string[]>)[category.key] || [];
+            (skillsData as unknown as Record<string, string[]>)[category.key] || [];
 
           if (categorySkills.length === 0) return null;
 

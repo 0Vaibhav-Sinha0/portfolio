@@ -98,8 +98,7 @@ export default function ContactPage() {
               GitHub
             </a>
             <a
-              href="/resume.pdf"
-              download
+              href="/resume"
               className="px-lg py-md border border-border-default rounded-md font-medium hover:bg-bg-secondary transition-colors"
             >
               Resume
