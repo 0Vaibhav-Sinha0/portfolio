@@ -1,13 +1,16 @@
-'use client';
-
-import React from 'react';
+import type { Metadata } from 'next';
 import { Section } from '@/components/common/Section';
 import { Heading } from '@/components/common/Heading';
 import { Text } from '@/components/common/Text';
 import { Button } from '@/components/common/Button';
 import { Card } from '@/components/common/Card';
 import { SITE_CONFIG } from '@/lib/constants';
-import { Mail, Github, Code } from 'lucide-react';
+import { Mail, Github } from 'lucide-react';
+
+export const metadata: Metadata = {
+  title: `Contact | ${SITE_CONFIG.name}`,
+  description: `Get in touch with ${SITE_CONFIG.name} about AI engineering roles and opportunities.`,
+};
 
 export default function ContactPage() {
   return (

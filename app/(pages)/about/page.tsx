@@ -1,10 +1,15 @@
-'use client';
-
-import React from 'react';
+import type { Metadata } from 'next';
 import { Section } from '@/components/common/Section';
 import { Heading } from '@/components/common/Heading';
 import { Text } from '@/components/common/Text';
 import { Card } from '@/components/common/Card';
+import { SITE_CONFIG } from '@/lib/constants';
+
+export const metadata: Metadata = {
+  title: `About | ${SITE_CONFIG.name}`,
+  description:
+    'AI Engineering student building production-grade systems: agentic RAG, multi-agent workflows, and ML pipelines.',
+};
 
 export default function AboutPage() {
   return (
@@ -35,11 +40,11 @@ export default function AboutPage() {
               What I Build
             </Heading>
             <ul className="space-y-md text-text-secondary list-disc list-inside">
-              <li>Production RAG systems with agentic retrieval</li>
+              <li>RAG systems with agentic retrieval</li>
               <li>Multi-agent AI workflows using LangGraph</li>
-              <li>MLOps pipelines with proper experiment tracking</li>
+              <li>ML pipelines with experiment tracking</li>
               <li>Cloud infrastructure with Terraform</li>
-              <li>Fast APIs and backend services at scale</li>
+              <li>FastAPI backend services</li>
             </ul>
           </Card>
 

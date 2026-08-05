@@ -1,12 +1,17 @@
-'use client';
-
-import React from 'react';
+import type { Metadata } from 'next';
 import { Section } from '@/components/common/Section';
 import { Badge } from '@/components/common/Badge';
 import { Heading } from '@/components/common/Heading';
 import { Text } from '@/components/common/Text';
 import { Card } from '@/components/common/Card';
+import { SITE_CONFIG } from '@/lib/constants';
 import skillsData from '@/content/skills.json';
+
+export const metadata: Metadata = {
+  title: `Skills | ${SITE_CONFIG.name}`,
+  description:
+    'LangGraph, RAG, GCP, AWS, and more — technical skills sourced directly from shipped projects, not a generic list.',
+};
 
 const skillsConfig = [
   { title: 'Programming', key: 'programming', description: 'Core languages' },

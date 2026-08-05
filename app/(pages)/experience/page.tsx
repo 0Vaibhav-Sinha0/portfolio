@@ -1,12 +1,16 @@
-'use client';
-
-import React from 'react';
+import type { Metadata } from 'next';
 import { Section } from '@/components/common/Section';
 import { Heading } from '@/components/common/Heading';
 import { Text } from '@/components/common/Text';
 import { Badge } from '@/components/common/Badge';
 import { Card } from '@/components/common/Card';
+import { SITE_CONFIG } from '@/lib/constants';
 import projectsData from '@/content/projects.json';
+
+export const metadata: Metadata = {
+  title: `Experience | ${SITE_CONFIG.name}`,
+  description: 'Projects built and what they taught along the way.',
+};
 
 export default function ExperiencePage() {
   return (

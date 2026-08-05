@@ -1,6 +1,7 @@
 import React from 'react';
 import fs from 'fs';
 import path from 'path';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Section } from '@/components/common/Section';
 import { Heading } from '@/components/common/Heading';
@@ -10,6 +11,7 @@ import { Link } from '@/components/common/Link';
 import { Card } from '@/components/common/Card';
 import { Grid } from '@/components/common/Grid';
 import { MarkdownContent } from '@/components/common/MarkdownContent';
+import { SITE_CONFIG } from '@/lib/constants';
 import projectsData from '@/content/projects.json';
 
 interface PageProps {
@@ -24,6 +26,24 @@ function getProjectMarkdown(slug: string): string | null {
 
 export function generateStaticParams() {
   return projectsData.map((p) => ({ slug: p.slug }));
+}
+
+export function generateMetadata({ params }: PageProps): Metadata {
+  const project = projectsData.find((p) => p.slug === params.slug);
+
+  if (!project) {
+    return { title: `Project Not Found | ${SITE_CONFIG.name}` };
+  }
+
+  return {
+    title: `${project.title} | ${SITE_CONFIG.name}`,
+    description: project.summary,
+    openGraph: {
+      title: project.title,
+      description: project.summary,
+      type: 'article',
+    },
+  };
 }
 
 export default function ProjectDetailPage({ params }: PageProps) {

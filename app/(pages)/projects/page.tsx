@@ -1,6 +1,4 @@
-'use client';
-
-import React from 'react';
+import type { Metadata } from 'next';
 import { Card } from '@/components/common/Card';
 import { Badge } from '@/components/common/Badge';
 import { Link } from '@/components/common/Link';
@@ -8,7 +6,14 @@ import { Heading } from '@/components/common/Heading';
 import { Text } from '@/components/common/Text';
 import { Grid } from '@/components/common/Grid';
 import { Section } from '@/components/common/Section';
+import { SITE_CONFIG } from '@/lib/constants';
 import projectsData from '@/content/projects.json';
+
+export const metadata: Metadata = {
+  title: `Projects | ${SITE_CONFIG.name}`,
+  description:
+    'Engineering case studies: an agentic RAG platform, a network security ML pipeline, and a multi-agent clinical trial intelligence system.',
+};
 
 export default function ProjectsPage() {
   return (

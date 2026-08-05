@@ -1,6 +1,4 @@
-'use client';
-
-import React from 'react';
+import type { Metadata } from 'next';
 import { Section } from '@/components/common/Section';
 import { Heading } from '@/components/common/Heading';
 import { Text } from '@/components/common/Text';
@@ -9,6 +7,11 @@ import { Card } from '@/components/common/Card';
 import { Badge } from '@/components/common/Badge';
 import { Tooltip } from '@/components/common/Tooltip';
 import { SITE_CONFIG } from '@/lib/constants';
+
+export const metadata: Metadata = {
+  title: `Resume | ${SITE_CONFIG.name}`,
+  description: `${SITE_CONFIG.name} — education, projects, and core competencies.`,
+};
 
 export default function ResumePage() {
   return (

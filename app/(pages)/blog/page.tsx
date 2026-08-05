@@ -1,11 +1,15 @@
-'use client';
-
-import React from 'react';
+import type { Metadata } from 'next';
 import { Section } from '@/components/common/Section';
 import { Heading } from '@/components/common/Heading';
 import { Text } from '@/components/common/Text';
 import { Card } from '@/components/common/Card';
 import { Badge } from '@/components/common/Badge';
+import { SITE_CONFIG } from '@/lib/constants';
+
+export const metadata: Metadata = {
+  title: `Blog | ${SITE_CONFIG.name}`,
+  description: 'Writing on production RAG, LangGraph, and MLOps — coming soon.',
+};
 
 const plannedPosts = [
   {
@@ -35,7 +39,7 @@ const plannedPosts = [
   {
     title: 'GCP Deployment Lessons',
     description:
-      'Real-world learnings from deploying AI systems on Google Cloud Platform at scale.',
+      'Real-world learnings from deploying AI systems on Google Cloud Platform.',
     tags: ['GCP', 'Cloud', 'Deployment'],
   },
 ];
@@ -50,8 +54,7 @@ export default function BlogPage() {
           </Heading>
           <Text variant="secondary" className="mb-lg">
             I&apos;m working on detailed articles about production AI systems,
-            infrastructure, and lessons learned building these projects. Subscribe
-            for updates when posts go live.
+            infrastructure, and lessons learned building these projects.
           </Text>
         </Card>
       </div>
