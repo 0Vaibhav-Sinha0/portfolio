@@ -46,7 +46,7 @@ const plannedPosts = [
 
 export default function BlogPage() {
   return (
-    <Section title="Blog" subtitle="Coming soon">
+    <Section title="Blog" subtitle="Coming soon" headingLevel={1}>
       <div className="max-w-3xl mx-auto mb-3xl">
         <Card className="p-lg bg-bg-secondary border-accent/30">
           <Heading level={3} className="mb-md">

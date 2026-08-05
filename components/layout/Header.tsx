@@ -52,6 +52,8 @@ export const Header: React.FC = () => {
             className="md:hidden p-md"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle menu"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-menu"
           >
             {mobileMenuOpen ? (
               <X size={24} className="text-text-primary" />
@@ -63,7 +65,10 @@ export const Header: React.FC = () => {
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden mt-lg pt-lg border-t border-border-default space-y-md">
+          <div
+            id="mobile-nav-menu"
+            className="md:hidden mt-lg pt-lg border-t border-border-default space-y-md"
+          >
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.href}

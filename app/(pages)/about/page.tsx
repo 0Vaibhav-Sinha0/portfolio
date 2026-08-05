@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <>
-      <Section title="About" centered>
+      <Section title="About" centered headingLevel={1}>
         <div className="max-w-2xl mx-auto space-y-lg">
           <Card className="p-lg">
             <Heading level={2} className="mb-lg">

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <Section title="Let's Connect" centered>
+    <Section title="Let's Connect" centered headingLevel={1}>
       <div className="max-w-2xl mx-auto space-y-3xl">
         <div>
           <Text variant="secondary" size="lg">

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function ExperiencePage() {
   return (
-    <Section title="Learning Journey" subtitle="Projects and what they taught me">
+    <Section title="Learning Journey" subtitle="Projects and what they taught me" headingLevel={1}>
       <div className="max-w-2xl mx-auto">
         <div className="space-y-lg">
           {projectsData.map((project) => (

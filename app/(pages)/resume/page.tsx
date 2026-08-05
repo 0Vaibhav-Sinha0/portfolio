@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default function ResumePage() {
   return (
     <>
-      <Section title="Resume" centered>
+      <Section title="Resume" centered headingLevel={1}>
         <div className="max-w-3xl mx-auto mb-2xl flex flex-col items-center gap-sm">
           <Tooltip content="PDF download will be available once the resume is finalized">
             <Button variant="primary" size="lg" disabled aria-disabled="true">

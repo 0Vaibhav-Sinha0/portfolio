@@ -68,6 +68,7 @@ export default function SkillsPage() {
     <Section
       title="Skills"
       subtitle="What I've actually used, sourced from my shipped projects"
+      headingLevel={1}
     >
       <div className="max-w-content mx-auto mb-2xl">
         <Text variant="tertiary" size="sm">

@@ -1,5 +1,3 @@
-'use client';
-
 import React from 'react';
 import { cn } from '@/lib/cn';
 
@@ -9,6 +7,10 @@ interface SectionProps extends React.HTMLAttributes<HTMLElement> {
   children: React.ReactNode;
   padded?: boolean;
   centered?: boolean;
+  /** Heading level for the title — defaults to h2. Use h1 only for a
+   * page's single primary heading (typically the first Section on a
+   * top-level page that has no other h1). */
+  headingLevel?: 1 | 2 | 3;
 }
 
 const Section: React.FC<SectionProps> = ({
@@ -17,9 +19,12 @@ const Section: React.FC<SectionProps> = ({
   children,
   padded = true,
   centered = false,
+  headingLevel = 2,
   className,
   ...props
 }) => {
+  const HeadingTag = `h${headingLevel}` as 'h1' | 'h2' | 'h3';
+
   return (
     <section
       className={cn(
@@ -32,7 +37,9 @@ const Section: React.FC<SectionProps> = ({
       <div className={cn('mx-auto max-w-content', centered && 'text-center')}>
         {title && (
           <div className="mb-2xl">
-            <h2 className="text-3xl md:text-4xl font-bold mb-md">{title}</h2>
+            <HeadingTag className="text-3xl md:text-4xl font-bold mb-md">
+              {title}
+            </HeadingTag>
             {subtitle && (
               <p className="text-text-secondary text-lg">{subtitle}</p>
             )}

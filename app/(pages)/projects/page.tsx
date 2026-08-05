@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function ProjectsPage() {
   return (
-    <Section title="Projects" subtitle="Engineering case studies">
+    <Section title="Projects" subtitle="Engineering case studies" headingLevel={1}>
       <div className="mb-2xl">
         <Text variant="secondary">
           Each project represents a complete engineering journey from problem
