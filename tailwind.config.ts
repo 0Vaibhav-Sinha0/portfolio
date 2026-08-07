@@ -17,7 +17,7 @@ const config: Config = {
         text: {
           primary: '#e5e5e5',
           secondary: '#a3a3a3',
-          tertiary: '#737373',
+          tertiary: '#8a8a8a',
         },
         border: {
           default: '#2a2a2a',

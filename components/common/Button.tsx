@@ -8,6 +8,11 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   size?: 'sm' | 'md' | 'lg';
   icon?: React.ReactNode;
   loading?: boolean;
+  /** Looks and behaves disabled (blocks click) but stays focusable, so
+   * keyboard users can still tab to it and hear an explanatory tooltip
+   * via aria-describedby. Use this instead of the native `disabled`
+   * attribute whenever the button needs to explain *why* it's inactive. */
+  ariaDisabled?: boolean;
   children: React.ReactNode;
 }
 
@@ -18,9 +23,11 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       size = 'md',
       icon,
       loading = false,
+      ariaDisabled = false,
       className,
       children,
       disabled,
+      onClick,
       ...props
     },
     ref
@@ -46,13 +53,24 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       lg: 'px-xl py-lg text-lg gap-lg',
     };
 
+    const handleClick: React.MouseEventHandler<HTMLButtonElement> = (e) => {
+      if (ariaDisabled) {
+        e.preventDefault();
+        return;
+      }
+      onClick?.(e);
+    };
+
     return (
       <button
         ref={ref}
         disabled={disabled || loading}
+        aria-disabled={ariaDisabled || disabled || loading || undefined}
+        onClick={handleClick}
         className={cn(
           baseStyles,
           variantStyles[variant],
+          ariaDisabled && 'opacity-50 cursor-not-allowed',
           sizeStyles[size],
           className
         )}
