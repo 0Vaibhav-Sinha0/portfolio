@@ -21,7 +21,22 @@ interface PageProps {
 function getProjectMarkdown(slug: string): string | null {
   const filePath = path.join(process.cwd(), 'content', 'projects', `${slug}.md`);
   if (!fs.existsSync(filePath)) return null;
-  return fs.readFileSync(filePath, 'utf-8');
+  const raw = fs.readFileSync(filePath, 'utf-8');
+
+  // Every case-study file starts with a top-level "# Title" heading, which
+  // would render as a second <h1> on the page — the hero section above
+  // already renders project.title as the page's real h1. Rendering both
+  // is a genuine duplicate-h1 accessibility bug (caught by an integration
+  // test against the actual build output, not visible from reading the
+  // JSX). Strip only the first line if it's a level-1 heading; leave
+  // everything else, including the italic source-citation line, intact.
+  const lines = raw.split('\n');
+  if (lines[0]?.startsWith('# ')) {
+    lines.shift();
+    // Drop a single following blank line so we don't leave a double gap.
+    if (lines[0]?.trim() === '') lines.shift();
+  }
+  return lines.join('\n');
 }
 
 export function generateStaticParams() {

@@ -2,9 +2,33 @@ import React from 'react';
 import { remark } from 'remark';
 import remarkGfm from 'remark-gfm';
 import remarkHtml from 'remark-html';
+import { visit } from 'unist-util-visit';
+import type { Heading } from 'mdast';
 
 interface MarkdownContentProps {
   source: string;
+}
+
+/**
+ * Remark plugin: demotes any level-1 heading in the markdown source to
+ * level 2 (and caps every heading at level 6). Every project detail page
+ * already renders the project title as the page's one real <h1> in its
+ * hero section — a case-study file that also starts with "# Title"
+ * would otherwise produce a second <h1> in the DOM, a genuine duplicate-
+ * heading accessibility bug. The page-level loader also strips a leading
+ * "# Title" line as the primary fix (avoids a redundant heading
+ * entirely), but this plugin is defense-in-depth: it guarantees no
+ * remark-html output can ever contain more than one h1 regardless of
+ * what a future case-study file happens to start with.
+ */
+function remarkDemoteH1() {
+  return (tree: import('mdast').Root) => {
+    visit(tree, 'heading', (node: Heading) => {
+      if (node.depth === 1) {
+        node.depth = 2;
+      }
+    });
+  };
 }
 
 /**
@@ -17,6 +41,7 @@ interface MarkdownContentProps {
 export async function MarkdownContent({ source }: MarkdownContentProps) {
   const processed = await remark()
     .use(remarkGfm)
+    .use(remarkDemoteH1)
     .use(remarkHtml, { sanitize: false })
     .process(source);
 
@@ -26,8 +51,7 @@ export async function MarkdownContent({ source }: MarkdownContentProps) {
     <div
       className="
         prose-content max-w-none
-        [&_h1]:text-4xl [&_h1]:font-bold [&_h1]:mb-lg [&_h1]:mt-2xl [&_h1:first-child]:mt-0
-        [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:mb-md [&_h2]:mt-2xl [&_h2]:text-text-primary
+        [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:mb-md [&_h2]:mt-2xl [&_h2]:text-text-primary [&_h2:first-child]:mt-0
         [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:mb-md [&_h3]:mt-xl [&_h3]:text-text-primary
         [&_p]:text-text-secondary [&_p]:leading-relaxed [&_p]:mb-md
         [&_ul]:list-disc [&_ul]:list-inside [&_ul]:space-y-sm [&_ul]:mb-lg [&_ul]:text-text-secondary
