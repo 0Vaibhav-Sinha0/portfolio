@@ -4,7 +4,14 @@ export const SITE_CONFIG = {
   name: 'Vaibhav Sinha',
   title: 'AI Engineer | MLOps | GenAI',
   description: 'Production-grade AI systems, infrastructure, and machine learning.',
-  url: 'https://portfolio.example',
+  // Reads from NEXT_PUBLIC_SITE_URL when set (e.g. on Vercel, once a real
+  // domain is attached) and falls back to the placeholder otherwise.
+  // Previously hardcoded here even though next.config.js already
+  // documented this env var as the override mechanism — metadataBase,
+  // canonical links, and every Open Graph URL would have silently kept
+  // emitting portfolio.example even after setting the env var on a real
+  // deployment. Caught during a pre-deploy audit, not by inspection.
+  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://portfolio.example',
   email: 'vaibhav.analyzes@gmail.com',
   github: 'https://github.com/0Vaibhav-Sinha0',
   twitter: null, // Add if available
