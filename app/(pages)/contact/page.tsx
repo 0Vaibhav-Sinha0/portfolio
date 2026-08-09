@@ -5,7 +5,13 @@ import { Text } from '@/components/common/Text';
 import { Button } from '@/components/common/Button';
 import { Card } from '@/components/common/Card';
 import { SITE_CONFIG } from '@/lib/constants';
-import { Mail, Github } from 'lucide-react';
+import { Mail, Code2 } from 'lucide-react';
+// lucide-react 1.0 removed all trademarked brand icons (GitHub, Facebook,
+// etc.) for licensing reasons — there is no renamed equivalent, it's
+// genuinely gone. Code2 is the generic substitute for the "here's my
+// code" card below rather than drawing a custom SVG of the GitHub mark,
+// which would reintroduce the exact trademark concern Lucide dropped it
+// to avoid.
 
 export const metadata: Metadata = {
   title: `Contact | ${SITE_CONFIG.name}`,
@@ -45,7 +51,7 @@ export default function ContactPage() {
 
           {/* GitHub */}
           <Card className="p-lg hover:shadow-lg flex flex-col">
-            <Github size={32} className="text-accent mb-md" />
+            <Code2 size={32} className="text-accent mb-md" />
             <Heading level={3} className="mb-md">
               GitHub
             </Heading>

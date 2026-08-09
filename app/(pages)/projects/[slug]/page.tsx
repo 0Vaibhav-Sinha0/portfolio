@@ -15,7 +15,10 @@ import { SITE_CONFIG } from '@/lib/constants';
 import projectsData from '@/content/projects.json';
 
 interface PageProps {
-  params: { slug: string };
+  // Next.js 15 made params a Promise (previously a plain sync object in
+  // 14). Both generateMetadata and the page component must await it now.
+  // See: https://nextjs.org/docs/app/guides/upgrading/version-15
+  params: Promise<{ slug: string }>;
 }
 
 function getProjectMarkdown(slug: string): string | null {
@@ -43,8 +46,9 @@ export function generateStaticParams() {
   return projectsData.map((p) => ({ slug: p.slug }));
 }
 
-export function generateMetadata({ params }: PageProps): Metadata {
-  const project = projectsData.find((p) => p.slug === params.slug);
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const project = projectsData.find((p) => p.slug === slug);
 
   if (!project) {
     return { title: `Project Not Found | ${SITE_CONFIG.name}` };
@@ -61,15 +65,16 @@ export function generateMetadata({ params }: PageProps): Metadata {
   };
 }
 
-export default function ProjectDetailPage({ params }: PageProps) {
-  const project = projectsData.find((p) => p.slug === params.slug);
+export default async function ProjectDetailPage({ params }: PageProps) {
+  const { slug } = await params;
+  const project = projectsData.find((p) => p.slug === slug);
 
   if (!project) {
     notFound();
   }
 
-  const markdown = getProjectMarkdown(params.slug);
-  const otherProjects = projectsData.filter((p) => p.slug !== params.slug);
+  const markdown = getProjectMarkdown(slug);
+  const otherProjects = projectsData.filter((p) => p.slug !== slug);
 
   return (
     <>

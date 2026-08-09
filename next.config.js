@@ -1,7 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  swcMinify: true,
+  // swcMinify was removed as a config option in Next.js 15 (SWC
+  // minification is the default now, this key just emits a warning).
   poweredByHeader: false,
   
   /* Image optimization */
